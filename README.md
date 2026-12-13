@@ -42,6 +42,7 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 | [Database Model (ERD)](docs/03-erd.md) | Every table, how they connect, and the privacy rules |
 | [Architecture](docs/04-architecture.md) | How the app is built, the service layer, the import flow, and how scoring works |
 | [Test Plan](docs/05-test-plan.md) | Unit tests, input validation, usability testing, and accessibility checks |
+| [Design Research](docs/06-design-research.md) | Animation, styling, accessibility tools, and Claude skills we picked, and why |
 
 ## How our docs match the FBLA rating sheet
 
