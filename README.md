@@ -72,7 +72,8 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 
 - [x] Planning documents
 - [x] Project setup (Expo, Supabase, database tables, design system)
-- [ ] P0 features
+- [x] MVP in demo mode: every P0 screen works on the phone (see [MVP Guide](docs/09-mvp-guide.md))
+- [ ] Connect the app to Supabase (accounts and syncing)
 - [ ] Social import (share sheet)
 - [ ] P1 features
 - [ ] Usability testing, round 1 and round 2
@@ -85,6 +86,7 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 | [Design System](docs/07-design-system.md) | Our colors, text styles, components, and the accessibility rules they follow |
 | [Developer Setup](docs/08-dev-setup.md) | How to run the app, and why we use a development build |
 | [Database Guide](supabase/README.md) | The live Supabase project, privacy rules, and how to test them |
+| [MVP Guide](docs/09-mvp-guide.md) | What works today, how to try it in Expo Go, and known limits |
 | [Design Inspiration](design-inspiration/README.md) | Our mood board of screenshots, and how to add to it |
 
 ## Running the app
@@ -92,7 +94,7 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 ```bash
 npm install
 cp .env.example .env
-npm run start:go     # quick look in Expo Go
+npm run start:go     # run it in Expo Go (scan the QR code)
 npm run check        # types + lint + tests
 ```
 

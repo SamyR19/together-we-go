@@ -41,6 +41,27 @@ To see it live, open the app and tap **Open the design system**.
 | `StatusBadge` | Confirmed, Flexible, Backup, Done, Needs vote, Conflict. | Every status has a **color, an icon, and a word**. It works for color-blind users and on black-and-white printouts. |
 | `Screen` | Wraps every screen. | Keeps content away from the notch and home bar. |
 
+### App pieces (added with the MVP)
+
+These live in `src/components/` and are built from the pieces above.
+
+| Component | What it's for | Accessibility built in |
+|---|---|---|
+| `SkyBackground` | The sky-blue gradient with clouds at the top of Home and the trip page. | Clouds are decoration, so screen readers skip them. |
+| `FloatingTabBar` | The rounded, frosted tab bar at the bottom (Trips, Map, +, Profile). | Each tab has a word under its icon, is 56 points tall, and is read as "tab, selected." |
+| `SheetScreen` | Pop-up sheets (New trip, Add an idea, Add an expense) with a pinned save button. | Close button is labeled; the save button never scrolls away. |
+| `Chip` | Small pill toggles for filters and choices. | Read as a checkbox with "checked" state; selected chips also show a check mark, not just color. |
+| `SelectRow` | A full-width row with a round check on the right (pick a person, pace, and so on). | Read as a radio button or checkbox; selected rows show a check, not just a color. |
+| `StatTile` | Big number with a small label ("3 Trips"). | Read as one item: "3 Trips." |
+| `Avatar` / `AvatarStack` | Colored circles with a first letter. | The stack is read as a list of names. |
+| `EmptyState` | A friendly message when a list is empty. | The emoji is hidden from screen readers. |
+| `VoteButtons` | Yes / Maybe / Pass on an idea. | A radio group: "Yes for Art Institute, selected." |
+| `ScoreBar` | The 0-100 bar in the Decision Room. | Read as a progress bar with its number. |
+
+### Colors (December update)
+
+We switched the main color to a sky blue (`#1D64D8` in light mode, `#7DBEFF` in dark mode) and rounded the corners more (cards 20, sheets 28, buttons fully round). All color pairs still pass the WCAG AA contrast test in `src/theme/__tests__/contrast.test.ts`.
+
 ## Accessibility rules (and how we prove them)
 
 These rules come from WCAG 2.2 (the official web accessibility rules, which apps follow too) and Apple and Google's design guides.
@@ -70,4 +91,4 @@ These rules come from WCAG 2.2 (the official web accessibility rules, which apps
 
 ## Coming next (planned components)
 
-From the [Architecture](04-architecture.md) doc: `TripCard`, `DecisionCard`, `VoteBar`, `MoneyInput`, `Avatar`, `EmptyState`. These will be built in the weeks their screens are built.
+`TripCard`, `Avatar`, `EmptyState`, and a vote bar are now built (see above). Still planned: a real date picker and a `MoneyInput` with a dollar sign built in.

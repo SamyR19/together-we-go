@@ -26,6 +26,8 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   fullWidth?: boolean;
   /** Small vibration on tap. Default: true. */
   haptics?: boolean;
+  /** "lg" is the big 56-point pill used for the main action on a screen. */
+  size?: 'md' | 'lg';
 };
 
 /**
@@ -46,6 +48,7 @@ export function Button({
   icon,
   fullWidth = false,
   haptics = true,
+  size = 'md',
   onPress,
   accessibilityHint,
   ...rest
@@ -57,7 +60,7 @@ export function Button({
 
   const palette = {
     primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
-    secondary: { bg: colors.surface, fg: colors.primary, border: colors.borderStrong },
+    secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
     ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
     danger: { bg: colors.danger, fg: colors.onDanger, border: colors.danger },
   }[variant];
@@ -88,10 +91,10 @@ export function Button({
       style={({ pressed }: { pressed: boolean }) => [
         styles.base,
         {
-          minHeight: minTapTarget,
+          minHeight: size === 'lg' ? 56 : minTapTarget,
           minWidth: minTapTarget,
-          borderRadius: radius.md,
-          paddingHorizontal: spacing.lg,
+          borderRadius: radius.pill,
+          paddingHorizontal: size === 'lg' ? spacing.xl : spacing.lg,
           backgroundColor:
             pressed && variant === 'primary' ? colors.primaryPressed : palette.bg,
           borderColor: palette.border,
@@ -108,7 +111,7 @@ export function Button({
               {icon}
             </View>
           ) : null}
-          <AppText variant="label" style={{ color: palette.fg }}>
+          <AppText variant={size === 'lg' ? 'bodyStrong' : 'label'} style={{ color: palette.fg }}>
             {label}
           </AppText>
         </View>

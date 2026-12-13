@@ -60,13 +60,13 @@ npm start
 
 Scan the QR code with your phone's camera (iPhone) or the development build app (Android).
 
-### Quick look in Expo Go (still works for now)
+### Quick look in Expo Go (works today)
 
 ```bash
 npm run start:go
 ```
 
-This works today because we haven't added the share sheet yet. Once we do, Expo Go will stop working for this project.
+Scan the QR code with Expo Go (Android) or the Camera app (iPhone). Your phone and computer must be on the same Wi-Fi; if not, add `-- --tunnel`. This works today because the MVP runs in demo mode and has no share sheet yet. Once we add the share sheet, Expo Go will stop working for this project. See the [MVP Guide](09-mvp-guide.md) for a full walk-through.
 
 ## 4. Commands
 

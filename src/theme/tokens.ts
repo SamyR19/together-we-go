@@ -50,25 +50,27 @@ export type ColorTokens = {
   focusRing: string;
   /** Status colors: `fg` is text/icon color, `bg` is the soft fill behind it */
   status: Record<StatusKind, { fg: string; bg: string }>;
+  /** Top-to-bottom sky gradient for hero areas (decoration only, never behind small text) */
+  sky: [string, string, string];
 };
 
 export const lightColors: ColorTokens = {
-  background: '#FAF8F5',
+  background: '#F4F8FD',
   surface: '#FFFFFF',
-  surfaceMuted: '#F1EEE9',
-  text: '#1B1F24',
-  textMuted: '#555D69',
-  border: '#E3DED6',
-  borderStrong: '#858C97',
-  primary: '#0B6E69',
+  surfaceMuted: '#EAF1FA',
+  text: '#121A26',
+  textMuted: '#5B6676',
+  border: '#E1E8F1',
+  borderStrong: '#8590A0',
+  primary: '#1D64D8',
   onPrimary: '#FFFFFF',
-  primaryPressed: '#08514D',
-  accent: '#B93E0D',
+  primaryPressed: '#164FAD',
+  accent: '#C2410C',
   onAccent: '#FFFFFF',
-  danger: '#B42318',
+  danger: '#C0262D',
   onDanger: '#FFFFFF',
-  dangerSoft: '#FDECEA',
-  focusRing: '#1D5FBF',
+  dangerSoft: '#FDECEC',
+  focusRing: '#6D3FD1',
   status: {
     confirmed: { fg: '#1A6B33', bg: '#E3F4E8' },
     flexible: { fg: '#1D57AF', bg: '#E5EEFB' },
@@ -77,25 +79,26 @@ export const lightColors: ColorTokens = {
     needsVote: { fg: '#6B3FA0', bg: '#F1EAFB' },
     conflict: { fg: '#A3211A', bg: '#FDECEA' },
   },
+  sky: ['#3E95F2', '#8CC8FF', '#DDF0FF'],
 };
 
 export const darkColors: ColorTokens = {
-  background: '#101418',
-  surface: '#1A2027',
-  surfaceMuted: '#232A33',
-  text: '#F2F4F7',
-  textMuted: '#A9B1BC',
-  border: '#2C3440',
-  borderStrong: '#77818E',
-  primary: '#5CC8BD',
-  onPrimary: '#062B28',
-  primaryPressed: '#86DAD1',
+  background: '#0E1621',
+  surface: '#17212E',
+  surfaceMuted: '#202C3B',
+  text: '#F2F5F9',
+  textMuted: '#A7B2C1',
+  border: '#2A3747',
+  borderStrong: '#748296',
+  primary: '#7DBEFF',
+  onPrimary: '#06213F',
+  primaryPressed: '#A8D3FF',
   accent: '#FF9466',
   onAccent: '#2B0E00',
   danger: '#FF8A80',
   onDanger: '#3A0905',
   dangerSoft: '#3A1A18',
-  focusRing: '#8AB4FF',
+  focusRing: '#C3A8FF',
   status: {
     confirmed: { fg: '#8FE0A6', bg: '#183524' },
     flexible: { fg: '#9DC2FF', bg: '#18273F' },
@@ -104,6 +107,7 @@ export const darkColors: ColorTokens = {
     needsVote: { fg: '#D4B8FF', bg: '#2C2140' },
     conflict: { fg: '#FFA39B', bg: '#3D1916' },
   },
+  sky: ['#0B2A52', '#123E72', '#0E1621'],
 };
 
 /** Spacing on a 4-point grid. Use these instead of random numbers. */
@@ -120,9 +124,9 @@ export const spacing = {
 
 export const radius = {
   sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  md: 14,
+  lg: 20,
+  xl: 28,
   pill: 999,
 } as const;
 

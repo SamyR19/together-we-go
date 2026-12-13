@@ -1,0 +1,137 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { CloudRain } from 'lucide-react-native';
+import { View } from 'react-native';
+
+import { EmptyState } from '@/components/EmptyState';
+import { SectionHeader } from '@/components/SectionHeader';
+import { Missing } from '@/components/trip/Missing';
+import { AppText, Button, Card, Screen, StatusBadge } from '@/components/ui';
+import { useStore, useTrip } from '@/data/store';
+import { PLACE_CATEGORIES } from '@/domain/categories';
+import type { ItineraryItem } from '@/domain/types';
+import { findConflicts, groupByDay } from '@/services/itinerary';
+import { formatDay, formatTime } from '@/services/time';
+import { useTheme } from '@/theme';
+
+/** FLEX ITINERARY: the plan, day by day, with backups ready to swap in. */
+export default function Plan() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const trip = useTrip(id);
+  const { spacing, colors } = useTheme();
+  if (!trip) return <Missing />;
+
+  const main = trip.itinerary.filter((i) => i.status !== 'backup');
+  const conflicts = findConflicts(trip.itinerary);
+  const conflictIds = new Set(conflicts.flat().map((i) => i.id));
+  const days = groupByDay(main);
+
+  return (
+    <Screen>
+      {conflicts.length > 0 ? (
+        <Card style={{ backgroundColor: colors.status.conflict.bg, borderColor: colors.status.conflict.bg }}>
+          <StatusBadge status="conflict" label={`${conflicts.length} time conflict${conflicts.length > 1 ? 's' : ''}`} />
+          <AppText variant="small">
+            Some plans happen at the same time. Move one, make it a backup, or remove it.
+          </AppText>
+        </Card>
+      ) : null}
+
+      {main.length === 0 ? (
+        <EmptyState
+          emoji="🗓️"
+          title="No plans yet"
+          body="Add winners from the Decision Room. Give risky plans a backup."
+          action={<Button label="Open Decision Room" fullWidth onPress={() => router.push(`/trip/${trip.id}/decide`)} />}
+        />
+      ) : null}
+
+      {days.map(({ day, items }) => (
+        <View key={day} style={{ gap: spacing.md }}>
+          <SectionHeader title={formatDay(day)} detail={`${items.length} plan${items.length > 1 ? 's' : ''}`} />
+          {items.map((item) => (
+            <ItemCard key={item.id} tripId={trip.id} item={item} conflict={conflictIds.has(item.id)} />
+          ))}
+        </View>
+      ))}
+
+      <Button label="Add from ideas" variant="secondary" fullWidth onPress={() => router.push(`/trip/${trip.id}/decide`)} />
+    </Screen>
+  );
+}
+
+function ItemCard({ tripId, item, conflict }: { tripId: string; item: ItineraryItem; conflict: boolean }) {
+  const trip = useTrip(tripId)!;
+  const { dispatch } = useStore();
+  const { colors, spacing, radius } = useTheme();
+  const place = trip.places.find((p) => p.id === item.placeId);
+  const backup = trip.itinerary.find((i) => i.status === 'backup' && i.backupForId === item.id);
+  const backupPlace = backup ? trip.places.find((p) => p.id === backup.placeId) : undefined;
+  const name = place?.name ?? 'Removed idea';
+
+  return (
+    <Card accessibilityLabel={undefined}>
+      <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <View style={{ width: 72 }}>
+          <AppText variant="label">{formatTime(item.start)}</AppText>
+          <AppText variant="caption" tone="muted">
+            to {formatTime(item.end)}
+          </AppText>
+        </View>
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <AppText variant="bodyStrong">
+            {place ? `${PLACE_CATEGORIES[place.category].emoji} ` : ''}
+            {name}
+          </AppText>
+          <View style={{ flexDirection: 'row', gap: spacing.xs, flexWrap: 'wrap' }}>
+            <StatusBadge status={item.status} />
+            {conflict ? <StatusBadge status="conflict" /> : null}
+          </View>
+          {item.notes ? (
+            <AppText variant="small" tone="muted">
+              {item.notes}
+            </AppText>
+          ) : null}
+        </View>
+      </View>
+
+      {backup ? (
+        <View style={{ borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, padding: spacing.md, gap: spacing.sm }}>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+            <StatusBadge status="backup" />
+            <AppText variant="small" style={{ flex: 1 }}>
+              {backupPlace?.name}, {formatTime(backup.start)} to {formatTime(backup.end)}
+            </AppText>
+          </View>
+          <Button
+            label="Swap in backup"
+            variant="secondary"
+            fullWidth
+            icon={<CloudRain size={18} color={colors.text} />}
+            accessibilityHint={`Replaces ${name} with ${backupPlace?.name}. Everyone gets an update.`}
+            onPress={() => dispatch({ type: 'swapBackup', tripId, backupId: backup.id })}
+          />
+        </View>
+      ) : null}
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+        {item.status !== 'confirmed' && item.status !== 'completed' ? (
+          <Button label="Confirm" variant="ghost" onPress={() => dispatch({ type: 'setItemStatus', tripId, itemId: item.id, status: 'confirmed' })} />
+        ) : null}
+        {item.status === 'confirmed' ? (
+          <Button label="Make flexible" variant="ghost" onPress={() => dispatch({ type: 'setItemStatus', tripId, itemId: item.id, status: 'flexible' })} />
+        ) : null}
+        {item.status !== 'completed' ? (
+          <Button label="Mark done" variant="ghost" onPress={() => dispatch({ type: 'setItemStatus', tripId, itemId: item.id, status: 'completed' })} />
+        ) : null}
+        {!backup && place ? (
+          <Button
+            label="Add backup"
+            variant="ghost"
+            onPress={() => router.push({ pathname: '/trip/[id]/add-to-plan', params: { id: tripId, backupFor: item.id } })}
+          />
+        ) : null}
+        <Button label="Remove" variant="ghost" onPress={() => dispatch({ type: 'removeItem', tripId, itemId: item.id })} />
+      </View>
+    </Card>
+  );
+}
