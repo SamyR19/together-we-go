@@ -1,5 +1,7 @@
 # MVP Guide: What Works Today and How to Try It
 
+> **Update (Dec 13, 2026):** All screens were removed so we can redesign them from scratch. The logic (`src/services`), demo data (`src/data`), and components are still here. This guide describes the first version; the old screens are saved in git history (commit `9919e8a`).
+
 This is the first working version of Together We Go. It runs on your phone in **Expo Go**, with no account and no internet needed.
 
 ![Main screens, light mode](images/mvp-screens-light.png)

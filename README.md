@@ -72,7 +72,8 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 
 - [x] Planning documents
 - [x] Project setup (Expo, Supabase, database tables, design system)
-- [x] MVP in demo mode: every P0 screen works on the phone (see [MVP Guide](docs/09-mvp-guide.md))
+- [x] MVP logic and demo data (screens removed for a redesign; see [MVP Guide](docs/09-mvp-guide.md))
+- [ ] Redesigned screens
 - [ ] Connect the app to Supabase (accounts and syncing)
 - [ ] Social import (share sheet)
 - [ ] P1 features
