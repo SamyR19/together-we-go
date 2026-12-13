@@ -14,10 +14,18 @@ jest.mock('expo-haptics', () => ({
 // component uses another Reanimated feature. (Reanimated 4's own mock
 // still loads native code, so it doesn't work in Jest yet.)
 jest.mock('react-native-reanimated', () => {
+  const RN = jest.requireActual('react-native');
   const passthrough = (Component) => Component;
+  const Animated = {
+    createAnimatedComponent: passthrough,
+    View: RN.View,
+    Text: RN.Text,
+    ScrollView: RN.ScrollView,
+    Image: RN.Image,
+  };
   return {
     __esModule: true,
-    default: { createAnimatedComponent: passthrough },
+    default: Animated,
     createAnimatedComponent: passthrough,
     useSharedValue: (initial) => {
       const sv = { value: initial, get: () => sv.value, set: (v) => { sv.value = v; } };
