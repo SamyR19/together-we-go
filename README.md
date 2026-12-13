@@ -71,16 +71,32 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 ## Project status
 
 - [x] Planning documents
-- [ ] Project setup (Expo, Supabase, database tables)
+- [x] Project setup (Expo, Supabase, database tables, design system)
 - [ ] P0 features
 - [ ] Social import (share sheet)
 - [ ] P1 features
 - [ ] Usability testing, round 1 and round 2
 - [ ] Competition demo polish
 
+## Build documents
+
+| Document | What's inside |
+|---|---|
+| [Design System](docs/07-design-system.md) | Our colors, text styles, components, and the accessibility rules they follow |
+| [Developer Setup](docs/08-dev-setup.md) | How to run the app, and why we use a development build |
+| [Database Guide](supabase/README.md) | The live Supabase project, privacy rules, and how to test them |
+| [Design Inspiration](design-inspiration/README.md) | Our mood board of screenshots, and how to add to it |
+
 ## Running the app
 
-Setup steps will be added here once the code is in place.
+```bash
+npm install
+cp .env.example .env
+npm run start:go     # quick look in Expo Go
+npm run check        # types + lint + tests
+```
+
+Full steps, including the development build we need for the share sheet, are in [Developer Setup](docs/08-dev-setup.md).
 
 ## Credits and copyright
 
