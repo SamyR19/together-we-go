@@ -74,7 +74,6 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 - [x] Project setup (Expo, Supabase, database tables, design system)
 - [x] MVP with Liquid Glass screens (see [MVP Guide](docs/09-mvp-guide.md))
 - [x] Real accounts and syncing (no demo mode; the app needs internet)
-- [ ] Connect the app to Supabase (accounts and syncing)
 - [ ] Social import (share sheet)
 - [ ] P1 features
 - [ ] Usability testing, round 1 and round 2

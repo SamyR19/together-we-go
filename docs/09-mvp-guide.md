@@ -60,7 +60,7 @@ There is no demo mode. Every screen runs on real data in our Supabase database, 
 
 | Screen | What you can do |
 |---|---|
-| Welcome | 3 short slides with a big headline and a big blue Continue button, then your first name. Each slide slides in gently (about a quarter of a second, no bounce). |
+| Welcome | 3 short slides with a big headline and a big blue Continue button, then Create an account or Sign in. Each slide slides in gently (about a quarter of a second, no bounce). |
 | Trips (home) | A sky at the top, then a white "My Trips" sheet with a big card per trip (its next step is on glass). Join with a code or add a trip. |
 | Trip page | The trip's colors run up under the glass back button. The join code (tap to copy) and "5 going" sit on glass. Below, a rounded sheet shows the one next step and every tool. |
 | People | Everyone in the trip, their role, and whether they've done Group Fit (never their answers). Copy or share the join code. **Leave trip** asks first, then removes the trip from your phone. |
