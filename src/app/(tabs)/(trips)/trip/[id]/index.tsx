@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, Copy, Lightbulb, MessageCircle, Share2, Star, UserRound, Users, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
@@ -16,6 +17,7 @@ import { Missing } from '@/components/trip/Missing';
 import { CoverBadge } from '@/components/IconTile';
 import { AppText, Button, Card } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
+import { inviteMessage } from '@/services/invite';
 import type { Trip } from '@/domain/types';
 import { balances, formatMoney, tripTotal } from '@/services/expenses';
 import { nextStep, tripGradient, type NextStep } from '@/services/nextStep';
@@ -44,7 +46,7 @@ export default function TripPage() {
             sf: 'square.and.arrow.up',
             fallback: Share2,
             label: 'Invite friends',
-            onPress: () => void Share.share({ message: `Join my trip "${trip.title}" on Together We Go. Code: ${trip.joinCode}` }),
+            onPress: () => void Share.share({ message: inviteMessage(trip, Linking.createURL('/join-trip', { queryParams: { code: trip.joinCode } })) }),
           },
         ]}
       />

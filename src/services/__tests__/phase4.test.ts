@@ -2,6 +2,8 @@ import { reducer } from '@/data/reducer';
 import { buildDemoTrip, buildInitialState } from '@/data/seed';
 
 import { canPin, messageLink, messagesAbout, pinnedMessages } from '../chatLinks';
+import { friendlyError, isNetworkError } from '../errors';
+import { inviteMessage } from '../invite';
 
 describe('US-30: link chat messages and pin them', () => {
   const state = buildInitialState();
@@ -43,5 +45,27 @@ describe('US-30: link chat messages and pin them', () => {
     const member = demo.members.find((m) => m.role !== 'organizer')!;
     expect(canPin(demo, organizer.userId)).toBe(true);
     expect(canPin(demo, member.userId)).toBe(false);
+  });
+});
+
+describe('US-02: invite link and new code', () => {
+  it('puts the code and the link in the invite', () => {
+    const text = inviteMessage({ title: 'Chicago', joinCode: 'ABC234' }, 'togetherwego://join-trip?code=ABC234');
+    expect(text).toContain('Code: ABC234');
+    expect(text).toContain('togetherwego://join-trip?code=ABC234');
+  });
+});
+
+describe('Friendly error messages', () => {
+  it('explains common problems in plain words', () => {
+    expect(friendlyError('TypeError: Network request failed')).toMatch(/internet/);
+    expect(isNetworkError('Failed to fetch')).toBe(true);
+    expect(friendlyError('new row violates row-level security policy for table "messages"')).toMatch(/permission/);
+    expect(friendlyError('JWT expired')).toMatch(/sign in again/);
+    expect(friendlyError('duplicate key value violates unique constraint')).toMatch(/already saved/);
+  });
+  it('keeps messages it does not know', () => {
+    expect(friendlyError('Something odd')).toBe('Something odd');
+    expect(isNetworkError('Something odd')).toBe(false);
   });
 });

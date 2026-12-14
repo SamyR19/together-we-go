@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Alert, AppState as PhoneState } from 'react-native';
 
 import { loadCloudState } from '@/cloud/load';
-import { joinTripByCode, pushAction } from '@/cloud/sync';
+import { joinTripByCode, newJoinCode, pushAction } from '@/cloud/sync';
 import type { AppState, Trip } from '@/domain/types';
 import { supabase } from '@/lib/supabase';
 
@@ -36,6 +36,8 @@ type Store = {
   refresh: () => Promise<void>;
   /** Join with a code. Returns the trip id or an error to show. */
   joinWithCode: (code: string) => Promise<{ tripId?: string; error?: string }>;
+  /** Organizer only: a new join code. The old one stops working. */
+  makeNewJoinCode: (tripId: string) => Promise<{ code?: string; error?: string }>;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -62,6 +64,7 @@ const LOADING: Store = {
   saving: false,
   refresh: noop,
   joinWithCode: async () => ({ error: 'Still loading. Try again in a second.' }),
+  makeNewJoinCode: async () => ({ error: 'Still loading. Try again in a second.' }),
 };
 /** Signed out: nothing to show, so the app sends you to Sign in. */
 const SIGNED_OUT: Store = { ...LOADING, ready: true, joinWithCode: async () => ({ error: 'Sign in first.' }) };
@@ -185,9 +188,18 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
     [refresh],
   );
 
+  const makeNewJoinCode = useCallback(
+    async (tripId: string) => {
+      const result = await newJoinCode(supabase, tripId);
+      if (result.code) await refresh();
+      return result;
+    },
+    [refresh],
+  );
+
   const value = useMemo(
-    () => ({ state, dispatch, ready, saving, syncProblem, refresh, joinWithCode }),
-    [state, dispatch, ready, saving, syncProblem, refresh, joinWithCode],
+    () => ({ state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode }),
+    [state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

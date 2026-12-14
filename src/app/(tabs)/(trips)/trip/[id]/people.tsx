@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Copy, DoorOpen, Share2 } from 'lucide-react-native';
+import { Copy, DoorOpen, RefreshCw, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Share } from 'react-native';
 
@@ -12,6 +13,7 @@ import { ScreenScroll } from '@/components/ScreenScroll';
 import { Missing } from '@/components/trip/Missing';
 import { StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
+import { inviteMessage } from '@/services/invite';
 import type { Role } from '@/domain/types';
 
 const ROLE_LABELS: Record<Role, string> = { organizer: 'Organizer', member: 'Member', guest: 'Guest' };
@@ -24,8 +26,9 @@ const ROLE_LABELS: Record<Role, string> = { organizer: 'Organizer', member: 'Mem
 export default function People() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const trip = useTrip(id);
-  const { state, dispatch } = useStore();
+  const { state, dispatch, makeNewJoinCode } = useStore();
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!trip) return <Missing />;
 
   const me = state.meId;
@@ -37,6 +40,24 @@ export default function People() {
     return (state.people[a.userId]?.name ?? '').localeCompare(state.people[b.userId]?.name ?? '');
   });
   const doneCount = trip.members.filter((m) => m.groupFitDone).length;
+  const organizer = trip.members.some((m) => m.userId === me && m.role === 'organizer');
+
+  // US-02: only the organizer can make a new code. The old one stops working.
+  const newCode = () =>
+    Alert.alert('Make a new code?', `The code ${trip.joinCode} will stop working. People already in the trip stay in.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Make new code',
+        onPress: async () => {
+          setBusy(true);
+          const result = await makeNewJoinCode(trip.id);
+          setBusy(false);
+          setCopied(false);
+          if (result.error) return Alert.alert("Couldn't make a new code", result.error);
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        },
+      },
+    ]);
 
   const leave = () =>
     Alert.alert(`Leave ${trip.title}?`, 'The trip leaves your list and your private Group Fit answers are deleted. You can join again later with the code.', [
@@ -70,7 +91,7 @@ export default function People() {
         })}
       </Section>
 
-      <Section title="Invite" footer="Friends type this code on the Join screen.">
+      <Section title="Invite" footer="Friends tap the link, or type the code on the Join screen.">
         <Row
           title={copied ? 'Copied!' : `Join code ${trip.joinCode}`}
           subtitle="Tap to copy"
@@ -84,8 +105,16 @@ export default function People() {
         <Row
           title="Share an invite"
           icon={{ sf: 'square.and.arrow.up', fallback: Share2, color: '#2E9B57' }}
-          onPress={() => void Share.share({ message: `Join my trip "${trip.title}" on Together We Go. Code: ${trip.joinCode}` })}
+          onPress={() => void Share.share({ message: inviteMessage(trip, Linking.createURL('/join-trip', { queryParams: { code: trip.joinCode } })) })}
         />
+        {organizer ? (
+          <Row
+            title={busy ? 'Making a new code…' : 'Make a new code'}
+            subtitle="The old code stops working"
+            icon={{ sf: 'arrow.clockwise', fallback: RefreshCw, color: '#B86E00' }}
+            onPress={busy ? undefined : newCode}
+          />
+        ) : null}
       </Section>
 
       <Section>

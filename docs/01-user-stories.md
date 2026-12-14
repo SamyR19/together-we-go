@@ -41,9 +41,9 @@ As an **organizer**, I want to create a trip with a name, destination, and dates
 As an **organizer**, I want to share a join code or link so that my friends can join the trip in a few taps.
 
 **Acceptance criteria**
-- [ ] Every trip gets a 6-character join code.
-- [ ] I can copy the code or send the link using my phone's share sheet.
-- [ ] Only the organizer can make a new code (which stops the old one from working).
+- [x] Every trip gets a 6-character join code.
+- [x] I can copy the code or send the link using my phone's share sheet.
+- [x] Only the organizer can make a new code (which stops the old one from working).
 
 ### US-03: Join a trip — P0
 As an **invited guest**, I want to join a trip by typing a code or tapping a link so that I can start planning with my friends.

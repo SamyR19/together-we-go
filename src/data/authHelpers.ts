@@ -8,7 +8,7 @@ export function friendlyAuthError(message: string): string {
   if (m.includes('already registered') || m.includes('already been registered')) return 'That email already has an account. Try signing in.';
   if (m.includes('password should be') || m.includes('weak')) return 'Pick a stronger password: at least 8 characters.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Too many tries. Wait a minute and try again.';
-  if (m.includes('network') || m.includes('fetch')) return "Can't reach the internet. Check your connection, or try the demo.";
+  if (m.includes('network') || m.includes('fetch')) return "Can't reach the internet. Check your Wi-Fi or data and try again.";
   if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'New accounts are turned off right now.';
   return message;
 }

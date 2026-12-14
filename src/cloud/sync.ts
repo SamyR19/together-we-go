@@ -4,6 +4,8 @@ import type { Action } from '@/data/reducer';
 import type { AppState, ItineraryItem, Message, Trip } from '@/domain/types';
 import type { Database } from '@/types/database';
 
+import { friendlyError } from '@/services/errors';
+
 import { toDbTime } from './rows';
 
 type Client = SupabaseClient<Database>;
@@ -11,7 +13,7 @@ type Client = SupabaseClient<Database>;
 /** Stops with a friendly message if the database said no. */
 async function run(what: string, query: PromiseLike<{ error: { message: string } | null }>) {
   const { error } = await query;
-  if (error) throw new Error(`Couldn't ${what}. ${error.message}`);
+  if (error) throw new Error(`Couldn't ${what}. ${friendlyError(error.message)}`);
 }
 
 const tripOf = (state: AppState, id: string) => state.trips.find((t) => t.id === id);
@@ -249,8 +251,15 @@ async function ideasPoll(client: Client, tripId: string): Promise<string> {
 /** Join with a 6-character code. Returns the trip's id, or a message to show. */
 export async function joinTripByCode(client: Client, code: string): Promise<{ tripId?: string; error?: string }> {
   const { data, error } = await client.rpc('join_trip_by_code', { p_code: code });
-  if (error) return { error: error.message.includes('match') ? "That code didn't match any trip. Check it with your organizer." : `Couldn't join. ${error.message}` };
+  if (error) return { error: error.message.includes('match') ? "That code didn't match any trip. Check it with your organizer." : `Couldn't join. ${friendlyError(error.message)}` };
   return { tripId: data };
+}
+
+/** US-02: the organizer makes a new join code. The old one stops working right away. */
+export async function newJoinCode(client: Client, tripId: string): Promise<{ code?: string; error?: string }> {
+  const { data, error } = await client.rpc('regenerate_join_code', { p_trip_id: tripId });
+  if (error) return { error: error.message.toLowerCase().includes('organizer') ? 'Only the organizer can make a new code.' : friendlyError(error.message) };
+  return { code: data ?? undefined };
 }
 
 /** How a message's link is stored: linked_type + linked_id, both set or both empty. */

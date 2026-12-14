@@ -5,7 +5,7 @@ import { buildSnapshot } from '@/services/groupFit';
 import { validateEmail, validateName, validatePassword } from '@/services/validation';
 
 import { buildCloudState, defaultCover, fromDbTime, parseSummary, toDbTime, type CloudRows } from '../rows';
-import { pushAction } from '../sync';
+import { newJoinCode, pushAction } from '../sync';
 
 const ME = '11111111-1111-4111-8111-111111111111';
 const AMY = '22222222-2222-4222-8222-222222222222';
@@ -194,6 +194,12 @@ describe('Saving changes to the database', () => {
     await pushAction(second.client, ME, pin, linked, reducer(linked, pin));
     expect(second.writes()).toHaveLength(1);
     expect(second.writes()[0]).toMatchObject({ table: 'messages', op: 'update', payload: { pinned: true } });
+  });
+
+  it('making a new join code calls the database function (US-02)', async () => {
+    const { client, calls } = fakeClient();
+    expect(await newJoinCode(client, TRIP)).toEqual({ code: 'new-id' });
+    expect(calls[0]).toMatchObject({ table: 'rpc:regenerate_join_code', payload: { p_trip_id: TRIP } });
   });
 
   it('reads item links and pins from the database', () => {

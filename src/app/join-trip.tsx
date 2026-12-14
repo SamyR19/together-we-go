@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { SheetScreen } from '@/components/SheetScreen';
@@ -8,7 +8,9 @@ import { normalizeJoinCode, validateJoinCode } from '@/services/validation';
 
 export default function JoinTrip() {
   const { state, joinWithCode } = useStore();
-  const [code, setCode] = useState('');
+  // An invite link opens this screen with ?code=ABC123 filled in.
+  const params = useLocalSearchParams<{ code?: string }>();
+  const [code, setCode] = useState(params.code ? normalizeJoinCode(params.code) : '');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
