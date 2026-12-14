@@ -7,6 +7,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { AvatarStack } from '@/components/Avatar';
 import { Glass } from '@/components/glass/Glass';
 import { Icon } from '@/components/Icon';
+import { CoverBadge } from '@/components/IconTile';
 import { AppText } from '@/components/ui';
 import { useStore } from '@/data/store';
 import type { Trip } from '@/domain/types';
@@ -46,13 +47,10 @@ export function TripHeroCard({ trip, onPress }: { trip: Trip; onPress: () => voi
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', padding: spacing.lg, gap: spacing.lg, minHeight: 220 }}>
-          <AppText
-            style={{ position: 'absolute', right: -6, top: 4, fontSize: 112, lineHeight: 132, opacity: 0.95 }}
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden>
-            {trip.coverEmoji}
-          </AppText>
-          <View style={{ gap: 2, paddingRight: 110 }}>
+          <View style={{ position: 'absolute', right: spacing.lg, top: spacing.lg }}>
+            <CoverBadge cover={trip.cover} size={84} />
+          </View>
+          <View style={{ gap: 2, paddingRight: 100 }}>
             <AppText variant="caption" style={{ color: '#FFFFFF', opacity: 0.95, textTransform: 'uppercase', letterSpacing: 0.6 }}>
               {formatDateRange(trip.startDate, trip.endDate)}
             </AppText>

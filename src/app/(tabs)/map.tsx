@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, SlidersHorizontal, X } from 'lucide-react-native';
+import { Check, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,11 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '@/components/glass/Glass';
 import { BRAND_BLUE } from '@/components/glass/GlassButton';
 import { Icon } from '@/components/Icon';
+import { IconTile, TripCover } from '@/components/IconTile';
 import { PlaceMap } from '@/components/map/PlaceMap';
 import { PlaceMeta } from '@/components/trip/PlaceMeta';
 import { AppText } from '@/components/ui';
 import { useStore } from '@/data/store';
-import { PLACE_CATEGORIES } from '@/domain/categories';
+import { PLACE_CATEGORIES, type IconSpec } from '@/domain/categories';
 import type { PlaceCategory } from '@/domain/types';
 import { useTheme } from '@/theme';
 
@@ -71,7 +72,7 @@ export default function MapTab() {
               setFilter('all');
             }}
             style={{ minHeight: 48, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <AppText style={{ fontSize: 18 }}>{trip.coverEmoji}</AppText>
+            <TripCover cover={trip.cover} size={30} />
             <AppText variant="label" numberOfLines={1} style={{ flex: 1 }}>
               {trip.title}
             </AppText>
@@ -98,9 +99,9 @@ export default function MapTab() {
                 </Pressable>
               ) : null}
             </View>
-            <FilterRow emoji="🗺️" label="All categories" count={trip.places.length} on={filter === 'all'} onPress={() => setFilter('all')} />
+            <FilterRow icon={{ sf: 'map.fill', lucide: MapIcon, color: '#1D64D8' }} label="All categories" count={trip.places.length} on={filter === 'all'} onPress={() => setFilter('all')} />
             {categories.map((c) => (
-              <FilterRow key={c} emoji={PLACE_CATEGORIES[c].emoji} label={PLACE_CATEGORIES[c].label} count={counts[c] ?? 0} on={filter === c} onPress={() => setFilter(c)} />
+              <FilterRow key={c} icon={PLACE_CATEGORIES[c]} label={PLACE_CATEGORIES[c].label} count={counts[c] ?? 0} on={filter === c} onPress={() => setFilter(c)} />
             ))}
           </Glass>
         </View>
@@ -115,7 +116,7 @@ export default function MapTab() {
               accessibilityLabel={`${selected.name}. ${selected.address ?? ''}. Open ideas to vote.`}
               onPress={() => router.push(`/trip/${trip.id}/ideas`)}
               style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', padding: spacing.lg }}>
-              <AppText style={{ fontSize: 34, lineHeight: 40 }}>{PLACE_CATEGORIES[selected.category].emoji}</AppText>
+              <IconTile {...PLACE_CATEGORIES[selected.category]} size={48} />
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="bodyStrong" numberOfLines={1}>
                   {selected.name}
@@ -135,7 +136,7 @@ export default function MapTab() {
   );
 }
 
-function FilterRow({ emoji, label, count, on, onPress }: { emoji: string; label: string; count: number; on: boolean; onPress: () => void }) {
+function FilterRow({ icon, label, count, on, onPress }: { icon: IconSpec; label: string; count: number; on: boolean; onPress: () => void }) {
   const { colors, spacing } = useTheme();
   return (
     <Pressable
@@ -151,9 +152,7 @@ function FilterRow({ emoji, label, count, on, onPress }: { emoji: string; label:
         paddingHorizontal: spacing.lg,
         backgroundColor: on ? colors.surfaceMuted : pressed ? colors.surfaceMuted : 'transparent',
       })}>
-      <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <AppText style={{ fontSize: 16 }}>{emoji}</AppText>
-      </View>
+      <IconTile {...icon} size={30} />
       <AppText style={{ flex: 1 }}>
         {label}{' '}
         <AppText tone="muted" variant="small">

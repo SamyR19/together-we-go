@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
+import { Icon } from '@/components/Icon';
 import { AppText } from '@/components/ui';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { Place } from '@/domain/types';
@@ -35,7 +36,7 @@ export function PlaceMap({ places, onSelect, selectedId }: { places: Place[]; on
                   width: size,
                   height: size,
                   borderRadius: size / 2,
-                  backgroundColor: PIN_COLORS[p.category],
+                  backgroundColor: PLACE_CATEGORIES[p.category].color,
                   borderWidth: 4,
                   borderColor: on ? '#1D64D8' : '#FFFFFF',
                   alignItems: 'center',
@@ -46,7 +47,7 @@ export function PlaceMap({ places, onSelect, selectedId }: { places: Place[]; on
                   shadowOffset: { width: 0, height: 4 },
                   elevation: 6,
                 }}>
-                <AppText style={{ fontSize: on ? 30 : 25, lineHeight: on ? 36 : 30 }}>{PLACE_CATEGORIES[p.category].emoji}</AppText>
+                <Icon sf={PLACE_CATEGORIES[p.category].sf} fallback={PLACE_CATEGORIES[p.category].lucide} size={on ? 28 : 23} color="#FFFFFF" />
               </View>
               <AppText
                 variant="caption"
@@ -61,15 +62,3 @@ export function PlaceMap({ places, onSelect, selectedId }: { places: Place[]; on
     </MapView>
   );
 }
-
-/** Soft background colors for each kind of place. */
-const PIN_COLORS: Record<Place['category'], string> = {
-  food: '#FFE3D6',
-  cafe: '#F3E6D8',
-  nightlife: '#EDE3FF',
-  attraction: '#FFE1E1',
-  outdoors: '#DDF5E3',
-  museum: '#E3ECFF',
-  shopping: '#FFE9F3',
-  stay: '#E8F0F2',
-};

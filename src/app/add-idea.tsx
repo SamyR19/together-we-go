@@ -148,7 +148,7 @@ export default function AddIdea() {
         <AppText variant="label">Type</AppText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {(Object.keys(PLACE_CATEGORIES) as PlaceCategory[]).map((c) => (
-            <Chip key={c} emoji={PLACE_CATEGORIES[c].emoji} label={PLACE_CATEGORIES[c].label} selected={category === c} onPress={() => setCategory(c)} />
+            <Chip key={c} icon={PLACE_CATEGORIES[c]} label={PLACE_CATEGORIES[c].label} selected={category === c} onPress={() => setCategory(c)} />
           ))}
         </View>
         <View style={{ flexDirection: 'row', gap: spacing.md }}>

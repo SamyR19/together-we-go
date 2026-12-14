@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, Plus } from 'lucide-react-native';
+import { ArrowRight, Banknote, Plus } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StatTile } from '@/components/StatTile';
 import { Missing } from '@/components/trip/Missing';
+import { IconTile } from '@/components/IconTile';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { HeaderActions } from '@/components/HeaderActions';
 import { ScreenScroll } from '@/components/ScreenScroll';
@@ -77,15 +78,16 @@ export default function Wallet() {
 
       <SectionHeader title="Expenses" />
       {trip.expenses.length === 0 ? (
-        <EmptyState emoji="💸" title="No expenses yet" body="Add the first one, like tickets or the Airbnb." />
+        <EmptyState icon={{ sf: 'banknote.fill', lucide: Banknote, color: '#2E9B57' }} title="No expenses yet" body="Add the first one, like tickets or the Airbnb." />
       ) : (
         trip.expenses.map((e) => {
           const myShare = e.shares.find((s) => s.userId === me);
           return (
             <Card key={e.id}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }}>
+                <IconTile {...EXPENSE_CATEGORIES[e.category]} size={32} />
                 <AppText variant="bodyStrong" style={{ flex: 1 }}>
-                  {EXPENSE_CATEGORIES[e.category].emoji} {e.title}
+                  {e.title}
                 </AppText>
                 <AppText variant="bodyStrong">{formatMoney(e.amount)}</AppText>
               </View>

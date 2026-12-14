@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { Plus, Ticket } from 'lucide-react-native';
+import { Globe, Luggage, MapPin, Plus, Ticket } from 'lucide-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +7,7 @@ import { Glass } from '@/components/glass/Glass';
 import { BRAND_BLUE } from '@/components/glass/GlassButton';
 import { TAB_BAR_SPACE } from '@/components/glass/GlassTabBar';
 import { Icon } from '@/components/Icon';
+import { IconTile } from '@/components/IconTile';
 import { SkyBackground } from '@/components/SkyBackground';
 import { TripHeroCard } from '@/components/trip/TripHeroCard';
 import { AppText, Button } from '@/components/ui';
@@ -31,7 +32,12 @@ export default function TripsHome() {
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
         <SkyBackground height={HERO + insets.top + 40}>
           <View style={{ position: 'absolute', top: insets.top + 70, left: 0, right: 0, alignItems: 'center' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <AppText style={{ fontSize: 150, lineHeight: 176 }}>🌎</AppText>
+            {/* A big lens of Liquid Glass over the sky, holding a globe. */}
+            <Glass variant="clear" style={{ width: 168, height: 168, borderRadius: 84 }}>
+              <View style={{ width: 168, height: 168, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon sf="globe.americas.fill" fallback={Globe} size={96} color="#FFFFFF" />
+              </View>
+            </Glass>
           </View>
         </SkyBackground>
       </View>
@@ -54,9 +60,7 @@ export default function TripsHome() {
 
           {state.trips.length === 0 ? (
             <View style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
-              <AppText style={{ fontSize: 64, lineHeight: 76 }} importantForAccessibility="no">
-                🧳
-              </AppText>
+              <IconTile sf="suitcase.fill" lucide={Luggage} color="#1D64D8" size={72} />
               <AppText variant="heading">No trips yet</AppText>
               <AppText tone="muted" style={{ textAlign: 'center' }}>
                 Start one and invite friends with a code, or join a friend&apos;s trip.
@@ -84,8 +88,14 @@ export default function TripsHome() {
             accessible
             accessibilityLabel={`${state.trips.length} trips, ${ideaCount} saved ideas`}
             style={{ flexDirection: 'row', gap: spacing.lg, paddingHorizontal: spacing.lg, minHeight: 40, alignItems: 'center' }}>
-            <AppText variant="label">🧳 {state.trips.length}</AppText>
-            <AppText variant="label">📍 {ideaCount}</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Icon sf="suitcase.fill" fallback={Luggage} size={16} color="#1D64D8" />
+              <AppText variant="label">{state.trips.length}</AppText>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Icon sf="mappin.circle.fill" fallback={MapPin} size={16} color="#E5484D" />
+              <AppText variant="label">{ideaCount}</AppText>
+            </View>
           </View>
         </Glass>
       </View>

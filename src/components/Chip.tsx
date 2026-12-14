@@ -1,7 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable } from 'react-native';
+import { Check } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
+import { IconTile } from '@/components/IconTile';
 import { AppText } from '@/components/ui';
+import type { IconSpec } from '@/domain/categories';
 import { useTheme } from '@/theme';
 
 /** A small pill you can turn on and off, like an interest tag. */
@@ -9,12 +13,13 @@ export function Chip({
   label,
   selected,
   onPress,
-  emoji,
+  icon,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
-  emoji?: string;
+  /** A small colored icon tile before the words. */
+  icon?: IconSpec;
 }) {
   const { colors, radius, spacing } = useTheme();
   return (
@@ -28,18 +33,21 @@ export function Chip({
       }}
       style={({ pressed }) => ({
         minHeight: 44,
-        paddingHorizontal: spacing.lg,
+        paddingLeft: icon ? spacing.sm : spacing.lg,
+        paddingRight: spacing.lg,
         borderRadius: radius.pill,
         justifyContent: 'center',
         borderWidth: 1.5,
         borderColor: selected ? colors.primary : colors.border,
         backgroundColor: selected ? colors.status.flexible.bg : pressed ? colors.surfaceMuted : colors.surface,
       })}>
-      <AppText variant="label" style={{ color: selected ? colors.primary : colors.text }}>
-        {selected ? '✓ ' : ''}
-        {emoji ? `${emoji} ` : ''}
-        {label}
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        {icon ? <IconTile {...icon} size={28} /> : null}
+        {selected && !icon ? <Icon sf="checkmark" fallback={Check} size={14} color={colors.primary} /> : null}
+        <AppText variant="label" style={{ color: selected ? colors.primary : colors.text }}>
+          {label}
+        </AppText>
+      </View>
     </Pressable>
   );
 }

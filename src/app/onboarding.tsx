@@ -1,14 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
-import Animated, { SlideInRight, useReducedMotion } from 'react-native-reanimated';
+import { Banknote, CalendarDays, Camera, CircleCheck, CloudRain, Lock, MapPin, SquarePlay, UtensilsCrossed } from 'lucide-react-native';
+import Animated, { Easing, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IconTile } from '@/components/IconTile';
 import { AppText, Button } from '@/components/ui';
 import { useStore } from '@/data/store';
+import type { IconSpec } from '@/domain/categories';
 import { maxFontScale, useTheme } from '@/theme';
 
-type Card = { emoji: string; title: string; detail: string; x: number; tilt: string };
+/** `x` nudges each card a little left or right so the stack feels hand-placed. No tilting. */
+type Card = { icon: IconSpec; title: string; detail: string; x: number };
 
 const SLIDES: { before: string; highlight: string; after: string; body: string; cards: Card[] }[] = [
   {
@@ -17,9 +21,9 @@ const SLIDES: { before: string; highlight: string; after: string; body: string; 
     after: '',
     body: 'Paste a TikTok, Instagram, or Maps link. No more lost ideas in the group chat.',
     cards: [
-      { emoji: '🎥', title: 'From TikTok', detail: 'River kayak tour', x: -40, tilt: '-4deg' },
-      { emoji: '📍', title: 'From Maps', detail: 'Art Institute', x: 36, tilt: '3deg' },
-      { emoji: '📸', title: 'From Instagram', detail: "Lou Malnati's", x: -18, tilt: '-2deg' },
+      { icon: { sf: 'play.rectangle.fill', lucide: SquarePlay, color: '#111827' }, title: 'From TikTok', detail: 'River kayak tour', x: -18 },
+      { icon: { sf: 'mappin.circle.fill', lucide: MapPin, color: '#E5484D' }, title: 'From Maps', detail: 'Art Institute', x: 18 },
+      { icon: { sf: 'camera.fill', lucide: Camera, color: '#D6409F' }, title: 'From Instagram', detail: "Lou Malnati's", x: -6 },
     ],
   },
   {
@@ -28,9 +32,9 @@ const SLIDES: { before: string; highlight: string; after: string; body: string; 
     after: 'as a group',
     body: 'Everyone votes. The app shows what fits everyone’s time and budget, and why.',
     cards: [
-      { emoji: '🍕', title: "Lou Malnati's", detail: '96 / 100 · fits everyone', x: -30, tilt: '-3deg' },
-      { emoji: '📅', title: 'Sat 11 AM – 6 PM', detail: 'Everyone is free', x: 34, tilt: '2deg' },
-      { emoji: '🔒', title: 'Budgets stay private', detail: 'Only totals are shared', x: -8, tilt: '-1deg' },
+      { icon: { sf: 'fork.knife', lucide: UtensilsCrossed, color: '#F2672E' }, title: "Lou Malnati's", detail: '96 / 100 · fits everyone', x: -18 },
+      { icon: { sf: 'calendar', lucide: CalendarDays, color: '#3E63DD' }, title: 'Sat 11 AM – 6 PM', detail: 'Everyone is free', x: 18 },
+      { icon: { sf: 'lock.fill', lucide: Lock, color: '#4B5563' }, title: 'Budgets stay private', detail: 'Only totals are shared', x: -6 },
     ],
   },
   {
@@ -39,9 +43,9 @@ const SLIDES: { before: string; highlight: string; after: string; body: string; 
     after: '',
     body: 'Rain? Swap in the backup with one tap. Split costs evenly and settle up fast.',
     cards: [
-      { emoji: '🌧️', title: 'Rain at noon', detail: 'Swap in: Art Institute', x: -36, tilt: '-3deg' },
-      { emoji: '💸', title: "You're owed $45", detail: '1 payment to settle', x: 30, tilt: '3deg' },
-      { emoji: '✅', title: 'Plan confirmed', detail: '5 of 5 going', x: -12, tilt: '-1deg' },
+      { icon: { sf: 'cloud.rain.fill', lucide: CloudRain, color: '#0E8AB8' }, title: 'Rain at noon', detail: 'Swap in: Art Institute', x: -18 },
+      { icon: { sf: 'banknote.fill', lucide: Banknote, color: '#2E9B57' }, title: "You're owed $45", detail: '1 payment to settle', x: 18 },
+      { icon: { sf: 'checkmark.circle.fill', lucide: CircleCheck, color: '#1D64D8' }, title: 'Plan confirmed', detail: '5 of 5 going', x: -6 },
     ],
   },
 ];
@@ -65,8 +69,9 @@ export default function Welcome() {
     router.replace('/');
   };
 
-  // Slides move in sideways (never fade), so any glass on them keeps drawing.
-  const entering = reduceMotion ? undefined : SlideInRight.springify().damping(20);
+  // A short, calm slide-in: 24 points from the right with a soft ease, no bounce.
+  // (No glass sits on the slides, so the quick fade is safe.)
+  const entering = reduceMotion ? undefined : FadeInRight.duration(260).easing(Easing.out(Easing.cubic));
   const slide = SLIDES[step];
 
   return (
@@ -119,7 +124,7 @@ export default function Welcome() {
                   key={c.title}
                   style={{
                     alignSelf: 'center',
-                    transform: [{ translateX: c.x }, { rotate: c.tilt }],
+                    transform: [{ translateX: c.x }],
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: spacing.md,
@@ -135,7 +140,7 @@ export default function Welcome() {
                     shadowOffset: { width: 0, height: 8 },
                     elevation: 6,
                   }}>
-                  <AppText style={{ fontSize: 28, lineHeight: 34 }}>{c.emoji}</AppText>
+                  <IconTile {...c.icon} size={40} />
                   <View>
                     <AppText variant="bodyStrong">{c.title}</AppText>
                     <AppText variant="small" tone="muted">
@@ -150,7 +155,7 @@ export default function Welcome() {
                 <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 44 }}>
                   {slide.before}
                 </AppText>
-                <View style={{ backgroundColor: '#1E8E4E', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 2, transform: [{ rotate: '-1.5deg' }] }}>
+                <View style={{ backgroundColor: '#1E8E4E', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 2 }}>
                   <AppText variant="display" style={{ fontSize: 36, lineHeight: 46, color: '#FFFFFF' }}>
                     {slide.highlight}
                   </AppText>

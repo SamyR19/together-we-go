@@ -60,7 +60,7 @@ export function buildDemoTrip(): Trip {
     endDate: SUN,
     currency: 'USD',
     joinCode: 'CHIG2W',
-    coverEmoji: '🌆',
+    cover: 'city',
     members: [
       { userId: 'me', role: 'organizer', groupFitDone: false },
       { userId: 'maya', role: 'member', groupFitDone: true },
@@ -132,7 +132,7 @@ export function buildJoinableTrip(): Trip {
     endDate: '2027-07-18',
     currency: 'USD',
     joinCode: 'SEAWKD',
-    coverEmoji: '🌲',
+    cover: 'forest',
     members: [
       { userId: 'sam', role: 'organizer', groupFitDone: true },
       { userId: 'ava', role: 'member', groupFitDone: false },

@@ -7,6 +7,7 @@ import { Chip } from '@/components/Chip';
 import { SelectRow } from '@/components/SelectRow';
 import { SheetScreen } from '@/components/SheetScreen';
 import { Missing } from '@/components/trip/Missing';
+import { InlineError } from '@/components/InlineError';
 import { AppText, Button, Card, TextField } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { EXPENSE_CATEGORIES } from '@/domain/categories';
@@ -66,7 +67,7 @@ export default function AddExpense() {
         <TextField label="Amount ($)" placeholder="0.00" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" errorText={submitted ? (amountError ?? undefined) : undefined} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {(Object.keys(EXPENSE_CATEGORIES) as ExpenseCategory[]).map((c) => (
-            <Chip key={c} emoji={EXPENSE_CATEGORIES[c].emoji} label={EXPENSE_CATEGORIES[c].label} selected={category === c} onPress={() => setCategory(c)} />
+            <Chip key={c} icon={EXPENSE_CATEGORIES[c]} label={EXPENSE_CATEGORIES[c].label} selected={category === c} onPress={() => setCategory(c)} />
           ))}
         </View>
       </Card>
@@ -112,9 +113,7 @@ export default function AddExpense() {
               />
             ))}
         {submitted && splitError ? (
-          <AppText tone="danger" accessibilityRole="alert">
-            ⚠️ {splitError}
-          </AppText>
+          <InlineError>{splitError}</InlineError>
         ) : null}
       </Card>
     </SheetScreen>

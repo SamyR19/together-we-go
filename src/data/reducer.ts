@@ -23,7 +23,7 @@ export type Action =
   | { type: 'hydrate'; state: AppState }
   | { type: 'reset' }
   | { type: 'finishOnboarding'; name: string }
-  | { type: 'createTrip'; trip: { title: string; destination: string; startDate: string; endDate: string; coverEmoji: string }; id: string }
+  | { type: 'createTrip'; trip: { title: string; destination: string; startDate: string; endDate: string; cover: string }; id: string }
   | { type: 'joinTrip'; code: string }
   | { type: 'savePreferences'; tripId: string; prefs: Omit<Preferences, 'userId'> }
   | { type: 'addPlace'; tripId: string; place: Omit<Place, 'id' | 'createdAt' | 'submittedBy'>; id: string }
@@ -57,7 +57,14 @@ export function reducer(state: AppState, action: Action): AppState {
 
   switch (action.type) {
     case 'hydrate':
-      return action.state;
+      // Saved data from older versions stored an emoji in "coverEmoji".
+      return {
+        ...action.state,
+        trips: action.state.trips.map((t) => {
+          const old = t as Trip & { coverEmoji?: string };
+          return { ...t, cover: old.cover ?? old.coverEmoji ?? 'city' };
+        }),
+      };
 
     case 'reset':
       return { ...buildInitialState(), onboarded: true, people: { ...buildInitialState().people, [me]: state.people[me] } };

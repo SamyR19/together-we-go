@@ -1,5 +1,8 @@
+import { Lock } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
+import { IconTile } from '@/components/IconTile';
 import { AppText, Card, StatusBadge } from '@/components/ui';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { PlaceCategory } from '@/domain/types';
@@ -30,10 +33,11 @@ export function GroupSnapshot({ snap }: { snap: Snapshot }) {
           <AppText variant="label">What the group likes</AppText>
           {interests.map(([cat, n]) => (
             <View key={cat} accessible accessibilityLabel={`${PLACE_CATEGORIES[cat].label}: ${n} of ${snap.responses} people`} style={{ gap: 4 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <AppText variant="small">
-                  {PLACE_CATEGORIES[cat].emoji} {PLACE_CATEGORIES[cat].label}
-                </AppText>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  <IconTile {...PLACE_CATEGORIES[cat]} size={24} />
+                  <AppText variant="small">{PLACE_CATEGORIES[cat].label}</AppText>
+                </View>
                 <AppText variant="small" tone="muted">
                   {n} of {snap.responses}
                 </AppText>
@@ -46,9 +50,12 @@ export function GroupSnapshot({ snap }: { snap: Snapshot }) {
         </View>
       ) : null}
 
-      <AppText variant="caption" tone="muted" style={{ marginTop: spacing.sm }}>
-        🔒 Nobody can see your exact budget or your &quot;no&quot; list. The group only sees combined results.
-      </AppText>
+      <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
+        <Icon sf="lock.fill" fallback={Lock} size={13} color={colors.textMuted} />
+        <AppText variant="caption" tone="muted" style={{ flex: 1 }}>
+          Nobody can see your exact budget or your &quot;no&quot; list. The group only sees combined results.
+        </AppText>
+      </View>
     </Card>
   );
 }

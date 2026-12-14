@@ -1,17 +1,19 @@
 import * as Haptics from 'expo-haptics';
+import { CircleQuestionMark, ThumbsDown, ThumbsUp, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
+import { Icon, type SFSymbol } from '@/components/Icon';
 import { AppText } from '@/components/ui';
 import type { VoteChoice } from '@/domain/types';
 import { useTheme } from '@/theme';
 
-const CHOICES: { choice: VoteChoice; label: string; emoji: string }[] = [
-  { choice: 'yes', label: 'Yes', emoji: '👍' },
-  { choice: 'maybe', label: 'Maybe', emoji: '🤔' },
-  { choice: 'no', label: 'Pass', emoji: '👎' },
+const CHOICES: { choice: VoteChoice; label: string; sf: SFSymbol; lucide: LucideIcon }[] = [
+  { choice: 'yes', label: 'Yes', sf: 'hand.thumbsup.fill', lucide: ThumbsUp },
+  { choice: 'maybe', label: 'Maybe', sf: 'questionmark.circle.fill', lucide: CircleQuestionMark },
+  { choice: 'no', label: 'Pass', sf: 'hand.thumbsdown.fill', lucide: ThumbsDown },
 ];
 
-/** Three big vote buttons. Each has an emoji AND a word. Tap your vote again to clear it. */
+/** Three big vote buttons. Each has an icon AND a word. Tap your vote again to clear it. */
 export function VoteButtons({
   value,
   onChange,
@@ -43,12 +45,12 @@ export function VoteButtons({
               alignItems: 'center',
               justifyContent: 'center',
               flexDirection: 'row',
-              gap: 4,
+              gap: 6,
               borderWidth: 1.5,
               borderColor: selected ? colors.primary : colors.border,
               backgroundColor: selected ? colors.primary : pressed ? colors.surfaceMuted : colors.surface,
             })}>
-            <AppText importantForAccessibility="no">{c.emoji}</AppText>
+            <Icon sf={c.sf} fallback={c.lucide} size={16} color={selected ? colors.onPrimary : colors.textMuted} />
             <AppText variant="label" style={{ color: selected ? colors.onPrimary : colors.text }} numberOfLines={1}>
               {c.label}
             </AppText>

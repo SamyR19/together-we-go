@@ -30,7 +30,7 @@ export default function ImportLink() {
       {state.trips.map((t) => (
         <SelectRow
           key={t.id}
-          label={`${t.coverEmoji} ${t.title}`}
+          label={t.title}
           detail={t.destination}
           selected={false}
           onPress={() => {

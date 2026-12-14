@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Chip } from '@/components/Chip';
+import { DateField } from '@/components/date/DateField';
+import { TripCover } from '@/components/IconTile';
 import { SheetScreen } from '@/components/SheetScreen';
 import { AppText, Button, Card, TextField } from '@/components/ui';
 import { newId } from '@/data/ids';
 import { useStore } from '@/data/store';
-import { COVER_EMOJIS } from '@/domain/categories';
+import { COVER_IDS, TRIP_COVERS, type CoverId } from '@/domain/categories';
 import { validateDates, validateTripTitle } from '@/services/validation';
 import { useTheme } from '@/theme';
 
@@ -19,12 +21,12 @@ function isoDatePlus(days: number) {
 
 export default function NewTrip() {
   const { dispatch } = useStore();
-  const { spacing } = useTheme();
+  const { spacing, colors } = useTheme();
   const [title, setTitle] = useState('');
   const [destination, setDestination] = useState('');
   const [startDate, setStartDate] = useState(isoDatePlus(30));
   const [endDate, setEndDate] = useState(isoDatePlus(32));
-  const [emoji, setEmoji] = useState(COVER_EMOJIS[0]);
+  const [cover, setCover] = useState<CoverId>('city');
   const [submitted, setSubmitted] = useState(false);
 
   const titleError = validateTripTitle(title);
@@ -36,7 +38,7 @@ export default function NewTrip() {
     setSubmitted(true);
     if (!valid) return;
     const id = newId('t');
-    dispatch({ type: 'createTrip', id, trip: { title: title.trim(), destination: destination.trim(), startDate, endDate, coverEmoji: emoji } });
+    dispatch({ type: 'createTrip', id, trip: { title: title.trim(), destination: destination.trim(), startDate, endDate, cover } });
     router.dismiss();
     router.push(`/trip/${id}`);
   };
@@ -66,37 +68,29 @@ export default function NewTrip() {
       </Card>
       <Card>
         <AppText variant="label">When?</AppText>
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
-          <View style={{ flex: 1 }}>
-            <TextField
-              label="Start date"
-              placeholder="YYYY-MM-DD"
-              value={startDate}
-              onChangeText={setStartDate}
-              errorText={submitted ? dateErrors.start : undefined}
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <TextField
-              label="End date"
-              placeholder="YYYY-MM-DD"
-              value={endDate}
-              onChangeText={setEndDate}
-              errorText={submitted ? dateErrors.end : undefined}
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
-            />
-          </View>
-        </View>
+        <DateField label="Start" value={startDate} onChange={setStartDate} errorText={submitted ? dateErrors.start : undefined} />
+        <DateField label="End" value={endDate} min={startDate} onChange={setEndDate} errorText={submitted ? dateErrors.end : undefined} />
       </Card>
       <Card>
         <AppText variant="label">Cover</AppText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          {COVER_EMOJIS.map((e) => (
-            <Chip key={e} label={e} selected={emoji === e} onPress={() => setEmoji(e)} />
-          ))}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }} accessibilityRole="radiogroup" accessibilityLabel="Trip cover">
+          {COVER_IDS.map((id) => {
+            const on = cover === id;
+            return (
+              <Pressable
+                key={id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={TRIP_COVERS[id].label}
+                onPress={() => {
+                  void Haptics.selectionAsync();
+                  setCover(id);
+                }}
+                style={{ padding: 3, borderRadius: 20, borderCurve: 'continuous', borderWidth: 3, borderColor: on ? colors.primary : 'transparent' }}>
+                <TripCover cover={id} size={56} />
+              </Pressable>
+            );
+          })}
         </View>
       </Card>
     </SheetScreen>

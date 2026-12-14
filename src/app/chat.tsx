@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ArrowUp } from 'lucide-react-native';
+import { ArrowUp, Link } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -86,7 +86,10 @@ export default function Chat() {
                     accessibilityLabel={`Open idea: ${linked.name}`}
                     onPress={() => router.push(`/trip/${trip.id}/ideas`)}
                     style={{ backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2 }}>
-                    <AppText variant="caption">🔗 {linked.name}</AppText>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Icon sf="link" fallback={Link} size={12} color={colors.primary} />
+                      <AppText variant="caption">{linked.name}</AppText>
+                    </View>
                   </Pressable>
                 ) : null}
               </View>

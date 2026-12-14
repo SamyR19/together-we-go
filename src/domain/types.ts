@@ -112,7 +112,8 @@ export type Trip = {
   endDate: string; // YYYY-MM-DD
   currency: string;
   joinCode: string;
-  coverEmoji: string;
+  /** Which cover art to show (see TRIP_COVERS), like "city" or "beach". */
+  cover: string;
   members: Member[];
   preferences: Preferences[];
   places: Place[];

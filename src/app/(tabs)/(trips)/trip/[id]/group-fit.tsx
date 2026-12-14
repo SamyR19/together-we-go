@@ -7,6 +7,7 @@ import { SelectRow } from '@/components/SelectRow';
 import { GroupSnapshot } from '@/components/trip/GroupSnapshot';
 import { Missing } from '@/components/trip/Missing';
 import { ScreenScroll } from '@/components/ScreenScroll';
+import { InlineError } from '@/components/InlineError';
 import { AppText, Button, Card, TextField } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { HARD_NO_OPTIONS, PLACE_CATEGORIES } from '@/domain/categories';
@@ -158,7 +159,7 @@ function GroupFitForm({ tripId }: { tripId: string }) {
             <Chip
               key={c}
               label={PLACE_CATEGORIES[c].label}
-              emoji={PLACE_CATEGORIES[c].emoji}
+              icon={PLACE_CATEGORIES[c]}
               selected={interests.has(c)}
               onPress={() => toggle(interests, c, setInterests)}
             />
@@ -179,9 +180,7 @@ function GroupFitForm({ tripId }: { tripId: string }) {
       </Card>
 
       {error ? (
-        <AppText tone="danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
-          ⚠️ {error}
-        </AppText>
+        <InlineError>{error}</InlineError>
       ) : null}
       <Button label="Save my answers" size="lg" fullWidth onPress={save} />
     </ScreenScroll>

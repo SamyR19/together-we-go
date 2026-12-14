@@ -14,6 +14,7 @@ import { Icon } from '@/components/Icon';
 import { Row } from '@/components/list/Row';
 import { Section } from '@/components/list/Section';
 import { Missing } from '@/components/trip/Missing';
+import { CoverBadge } from '@/components/IconTile';
 import { AppText, Button, Card } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import type { Trip } from '@/domain/types';
@@ -132,9 +133,9 @@ function Hero({ trip }: { trip: Trip }) {
 
   return (
     <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: top, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg }}>
-      <AppText style={{ position: 'absolute', right: 8, bottom: 56, fontSize: 120, lineHeight: 140 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        {trip.coverEmoji}
-      </AppText>
+      <View style={{ position: 'absolute', right: spacing.lg, top: top + spacing.xl }}>
+        <CoverBadge cover={trip.cover} size={96} />
+      </View>
       <View style={{ gap: 4, paddingRight: 120, paddingTop: spacing.xl }}>
         <AppText variant="caption" style={{ color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: 0.6 }}>
           {formatDateRange(trip.startDate, trip.endDate)}

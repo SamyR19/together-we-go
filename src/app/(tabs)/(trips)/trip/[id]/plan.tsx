@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CloudRain, Plus } from 'lucide-react-native';
+import { CalendarDays, CloudRain, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { HeaderActions } from '@/components/HeaderActions';
 import { ScreenScroll } from '@/components/ScreenScroll';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Missing } from '@/components/trip/Missing';
+import { IconTile } from '@/components/IconTile';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { PLACE_CATEGORIES } from '@/domain/categories';
@@ -44,7 +45,7 @@ export default function Plan() {
 
       {main.length === 0 ? (
         <EmptyState
-          emoji="🗓️"
+          icon={{ sf: 'calendar', lucide: CalendarDays, color: '#3E63DD' }}
           title="No plans yet"
           body="Add the top-ranked ideas. Give risky plans a backup."
           action={<Button label="See ranked ideas" fullWidth onPress={() => router.push(`/trip/${trip.id}/ideas`)} />}
@@ -92,10 +93,12 @@ function ItemCard({ tripId, item, conflict }: { tripId: string; item: ItineraryI
           </AppText>
         </View>
         <View style={{ flex: 1, gap: spacing.xs }}>
-          <AppText variant="bodyStrong">
-            {place ? `${PLACE_CATEGORIES[place.category].emoji} ` : ''}
-            {name}
-          </AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            {place ? <IconTile {...PLACE_CATEGORIES[place.category]} size={26} /> : null}
+            <AppText variant="bodyStrong" style={{ flex: 1 }}>
+              {name}
+            </AppText>
+          </View>
           <View style={{ flexDirection: 'row', gap: spacing.xs, flexWrap: 'wrap' }}>
             <StatusBadge status={item.status} />
             {conflict ? <StatusBadge status="conflict" /> : null}

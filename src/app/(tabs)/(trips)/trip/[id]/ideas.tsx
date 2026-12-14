@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarPlus, Plus } from 'lucide-react-native';
+import { CalendarPlus, Handshake, Lightbulb, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { Missing } from '@/components/trip/Missing';
 import { PlaceMeta } from '@/components/trip/PlaceMeta';
 import { ScoreBar } from '@/components/trip/ScoreBar';
 import { VoteButtons } from '@/components/trip/VoteButtons';
+import { IconTile } from '@/components/IconTile';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { PLACE_CATEGORIES } from '@/domain/categories';
@@ -48,9 +49,7 @@ export default function Ideas() {
 
         {trip.places.length === 0 ? (
           <Card style={{ alignItems: 'center', gap: spacing.md, padding: spacing.xl }}>
-            <AppText style={{ fontSize: 48, lineHeight: 58 }} importantForAccessibility="no">
-              💡
-            </AppText>
+            <IconTile sf="lightbulb.fill" lucide={Lightbulb} color="#E0A100" size={64} />
             <AppText variant="heading">No ideas yet</AppText>
             <AppText tone="muted" style={{ textAlign: 'center' }}>
               Paste a TikTok, Instagram, YouTube, or Maps link. We keep the link so anyone can open it.
@@ -61,7 +60,10 @@ export default function Ideas() {
 
         {isTie(fits) ? (
           <Card>
-            <AppText variant="bodyStrong">🤝 It&apos;s a tie at the top</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+              <IconTile sf="equal.circle.fill" lucide={Handshake} color="#8E4FD6" size={28} />
+              <AppText variant="bodyStrong">It&apos;s a tie at the top</AppText>
+            </View>
             <AppText variant="small" tone="muted">
               More &quot;yes&quot; votes wins, then the cheaper one, then A to Z. Anyone who hasn&apos;t voted can break it.
             </AppText>
@@ -77,7 +79,7 @@ export default function Ideas() {
         {doesNotFit.length > 0 ? (
           <Section title="Set aside" footer="These hit someone's private hard no, or cost more than the group's budget. Nobody sees whose.">
             {doesNotFit.map((o) => (
-              <Row key={o.place.id} title={o.place.name} subtitle={o.excludedReason} leading={<AppText style={{ fontSize: 24 }}>{PLACE_CATEGORIES[o.place.category].emoji}</AppText>} />
+              <Row key={o.place.id} title={o.place.name} subtitle={o.excludedReason} leading={<IconTile {...PLACE_CATEGORIES[o.place.category]} size={30} />} />
             ))}
           </Section>
         ) : null}

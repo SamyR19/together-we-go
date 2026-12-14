@@ -6,6 +6,7 @@ import { Chip } from '@/components/Chip';
 import { SelectRow } from '@/components/SelectRow';
 import { SheetScreen } from '@/components/SheetScreen';
 import { Missing } from '@/components/trip/Missing';
+import { InlineError } from '@/components/InlineError';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import type { ItemStatus } from '@/domain/types';
@@ -72,9 +73,7 @@ export default function AddToPlan() {
             />
           ))}
           {error ? (
-            <AppText tone="danger" accessibilityRole="alert">
-              ⚠️ {error}
-            </AppText>
+            <InlineError>{error}</InlineError>
           ) : null}
         </Card>
       ) : null}
