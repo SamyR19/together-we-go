@@ -54,6 +54,28 @@ To see it live, open the app and tap **Open the design system**.
 | `Icon` | SF Symbols on iPhone, Lucide on Android/web. | Hidden from screen readers; the words beside it carry the meaning. |
 | `TripHeroCard` | Big colorful trip card with the next step on glass. | Read as one button with the trip, dates, people, and next step. Card colors are tested for white text (4.5 : 1+). |
 
+### Map and "next step" patterns (December 14 update)
+
+samy shared 8 screenshots of the Flighty app (saved in `design-inspiration/map`, `onboarding`, and `profile`). We learned from the *patterns* and did not copy the art, names, or layouts, because FBLA judges score originality. Here is what we took:
+
+| Pattern we learned | Where we use it | Our component |
+|---|---|---|
+| The map is the whole screen, and a white sheet with big rounded corners slides up over it. | Map layers panel. Trips home already works this way over the sky. | `MapLayersPanel` |
+| Map tools live in one tall glass pill on the right edge, one icon per tool. | Map: switch between standard and satellite, and open weather. | `MapControlStack`, `MapControlButton` |
+| A small glass legend at the top explains the map colors. | Shows when rain radar is on. | `RadarLegend` |
+| Layer rows have a picture tile on the left, two lines of text, and a control on the right. | Rain radar and weather effects rows. | `LayerRow` (inside `MapLayersPanel`) |
+| A soft gray "tip" card with a round icon, a title, one line of help, and blue pill buttons. | Trips home, when you have no trips. | `TipCard`, `PillAction` |
+| The weather right now on a small pill. | Top of the Map. | `WeatherChip` |
+| Weather you can *see*: rain or snow gently falling. | Over the Map, when it's raining or snowing at your trip. | `WeatherEffect` |
+
+**Weather data.** We use two free services, and neither needs an API key. Open-Meteo gives the weather right now, and RainViewer gives the rain radar pictures. RainViewer's free plan is for personal and school use, refreshes every 10 minutes, and only has one color style. It also stops at zoom level 7, so radar looks soft when you zoom in close. Both services are listed in [docs/13](13-sources-and-licenses.md).
+
+**Motion and accessibility rules for the weather effect:**
+- It's decoration, so screen readers skip it and taps go right through it.
+- Drops are thin and see-through, so pins and names stay readable.
+- When "Reduce Motion" is on, it isn't drawn at all.
+- It never covers glass, and it never fades glass (fading breaks Liquid Glass).
+
 ### Colors (December update)
 
 Backgrounds match iPhone system colors (light gray #F2F2F7, and true black in dark mode). The main color is sky blue (#1D64D8 light, #7DBEFF dark). Muted text is darker than before (#4A4A55), so it passes the stricter AAA level (7 : 1) on white. All pairs are checked in `src/theme/__tests__/contrast.test.ts`.

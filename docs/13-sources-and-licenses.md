@@ -62,6 +62,8 @@ This page lists everything in Together We Go that we didn't write ourselves, and
 | Supabase | Our database and sign-in. Stores trips and accounts. | Supabase Terms of Service, free plan |
 | Expo | Runs the app during development (Expo Go, tunnels). EAS for TestFlight later. | Expo Terms of Service, free plan |
 | Apple Maps (through `react-native-maps`) | The map on the Map tab | Map data © Apple and its data providers, shown on the map itself |
+| Open-Meteo (open-meteo.com) | The weather right now at your trip, for the weather pill and the rain or snow effect. No API key. | Free for non-commercial use. Data under CC BY 4.0, so we credit "Weather data by Open-Meteo.com". |
+| RainViewer (rainviewer.com) | Rain radar pictures over the map. No API key. | Free for personal and educational use, up to 100 requests a minute. Radar data comes from national weather services. |
 
 ## Icons, images, and fonts
 

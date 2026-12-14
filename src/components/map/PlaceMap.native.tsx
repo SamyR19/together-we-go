@@ -1,16 +1,33 @@
 import { View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, UrlTile } from 'react-native-maps';
 
 import { Icon } from '@/components/Icon';
 import { AppText } from '@/components/ui';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { Place } from '@/domain/types';
+import { RADAR_MAX_ZOOM } from '@/services/weather';
+
+export type MapStyle = 'standard' | 'satellite';
 
 /**
  * Full-screen map. Each idea is a big round "bubble" pin with a white
  * ring and its name underneath, so you can read the map at a glance.
  */
-export function PlaceMap({ places, onSelect, selectedId }: { places: Place[]; onSelect: (id: string) => void; selectedId?: string }) {
+export function PlaceMap({
+  places,
+  onSelect,
+  selectedId,
+  mapStyle = 'standard',
+  radarUrl,
+}: {
+  places: Place[];
+  onSelect: (id: string) => void;
+  selectedId?: string;
+  /** 'satellite' shows real photos from above, with street and city names on top. */
+  mapStyle?: MapStyle;
+  /** Rain radar tiles to lay over the map (from RainViewer). */
+  radarUrl?: string;
+}) {
   const pinned = places.filter((p) => p.lat !== undefined && p.lng !== undefined);
   const lats = pinned.map((p) => p.lat!);
   const lngs = pinned.map((p) => p.lng!);
@@ -24,7 +41,16 @@ export function PlaceMap({ places, onSelect, selectedId }: { places: Place[]; on
     : undefined;
 
   return (
-    <MapView style={{ flex: 1 }} initialRegion={region} showsPointsOfInterests={false} accessibilityLabel={`Map with ${pinned.length} ideas.`}>
+    <MapView
+      style={{ flex: 1 }}
+      initialRegion={region}
+      mapType={mapStyle === 'satellite' ? 'hybrid' : 'standard'}
+      showsPointsOfInterests={false}
+      accessibilityLabel={`${mapStyle === 'satellite' ? 'Satellite map' : 'Map'} with ${pinned.length} ideas${radarUrl ? ', with rain radar on' : ''}.`}>
+      {radarUrl ? (
+        // Radar sits under the pins. Free tiles stop at zoom 7, so closer in we stretch the zoom 7 picture.
+        <UrlTile key={radarUrl} urlTemplate={radarUrl} maximumNativeZ={RADAR_MAX_ZOOM} maximumZ={19} opacity={0.6} tileSize={256} zIndex={1} />
+      ) : null}
       {pinned.map((p) => {
         const on = p.id === selectedId;
         const size = on ? 64 : 54;

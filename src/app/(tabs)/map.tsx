@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react-native';
+import { Check, CloudSun, Globe, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,12 +8,16 @@ import { Glass } from '@/components/glass/Glass';
 import { BRAND_BLUE } from '@/components/glass/GlassButton';
 import { Icon } from '@/components/Icon';
 import { IconTile, TripCover } from '@/components/IconTile';
+import { MapControlButton, MapControlStack, MapLayersPanel, RadarLegend, WeatherChip } from '@/components/map/MapControls';
 import { PlaceMap } from '@/components/map/PlaceMap';
+import { WeatherEffect } from '@/components/map/WeatherEffect';
 import { PlaceMeta } from '@/components/trip/PlaceMeta';
 import { AppText } from '@/components/ui';
 import { useStore } from '@/data/store';
+import { useMapPrefs, useMapWeather } from '@/hooks/useMapWeather';
 import { PLACE_CATEGORIES, type IconSpec } from '@/domain/categories';
 import type { PlaceCategory } from '@/domain/types';
+import { centerOf, precipitationFor } from '@/services/weather';
 import { useTheme } from '@/theme';
 
 /**
@@ -28,7 +32,12 @@ export default function MapTab() {
   const [filter, setFilter] = useState<PlaceCategory | 'all'>('all');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [prefs, setPrefs] = useMapPrefs();
   const trip = state.trips[tripIndex % Math.max(1, state.trips.length)];
+  const center = centerOf(trip?.places ?? []);
+  const { weather, radarUrl } = useMapWeather(center, prefs.radar);
+  const falling = prefs.effects ? precipitationFor(weather) : undefined;
 
   if (!trip) {
     return (
@@ -48,7 +57,38 @@ export default function MapTab() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <PlaceMap places={places} onSelect={setSelectedId} selectedId={selected?.id} />
+      <PlaceMap places={places} onSelect={setSelectedId} selectedId={selected?.id} mapStyle={prefs.mapStyle} radarUrl={radarUrl} />
+      {falling ? <WeatherEffect type={falling.type} intensity={falling.intensity} onDark={prefs.mapStyle === 'satellite'} /> : null}
+
+      {/* Right edge: map style and weather, in one glass pill */}
+      <View style={{ position: 'absolute', top: insets.top + 68, right: spacing.lg, gap: spacing.sm, alignItems: 'flex-end' }} pointerEvents="box-none">
+        <MapControlStack>
+          <MapControlButton
+            sf={prefs.mapStyle === 'satellite' ? 'map.fill' : 'globe.americas.fill'}
+            fallback={prefs.mapStyle === 'satellite' ? MapIcon : Globe}
+            label={prefs.mapStyle === 'satellite' ? 'Switch to standard map' : 'Switch to satellite map'}
+            onPress={() => setPrefs({ mapStyle: prefs.mapStyle === 'satellite' ? 'standard' : 'satellite' })}
+          />
+          <View style={{ height: 1, marginHorizontal: 14, backgroundColor: colors.border }} />
+          <MapControlButton
+            sf={prefs.radar ? 'cloud.rain.fill' : 'cloud.sun'}
+            fallback={CloudSun}
+            label="Map and weather layers"
+            hint="Opens rain radar and weather effects"
+            on={prefs.radar}
+            onPress={() => {
+              setFiltersOpen(false);
+              setSelectedId(undefined);
+              setLayersOpen(!layersOpen);
+            }}
+          />
+        </MapControlStack>
+      </View>
+
+      {/* Top middle: what the radar colors mean, or the weather right now */}
+      <View style={{ position: 'absolute', top: insets.top + 68, left: 0, right: 0, alignItems: 'center' }} pointerEvents="box-none">
+        {prefs.radar && radarUrl ? <RadarLegend /> : weather ? <WeatherChip weather={weather} place={trip.title} /> : null}
+      </View>
 
       {/* Top bar: filter button, trip name, all on glass */}
       <View style={{ position: 'absolute', top: insets.top + spacing.sm, left: spacing.lg, right: spacing.lg, flexDirection: 'row', gap: spacing.sm }}>
@@ -57,7 +97,10 @@ export default function MapTab() {
             accessibilityRole="button"
             accessibilityLabel={filtersOpen ? 'Close filters' : 'Filters'}
             accessibilityState={{ expanded: filtersOpen }}
-            onPress={() => setFiltersOpen(!filtersOpen)}
+            onPress={() => {
+              setLayersOpen(false);
+              setFiltersOpen(!filtersOpen);
+            }}
             style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
             <Icon sf={filtersOpen ? 'xmark' : 'line.3.horizontal.decrease'} fallback={filtersOpen ? X : SlidersHorizontal} size={20} color={filter === 'all' ? colors.text : BRAND_BLUE} />
           </Pressable>
@@ -107,8 +150,20 @@ export default function MapTab() {
         </View>
       ) : null}
 
+      {layersOpen ? (
+        <MapLayersPanel
+          bottom={insets.bottom + 76}
+          mapStyle={prefs.mapStyle}
+          radar={prefs.radar}
+          effects={prefs.effects}
+          weather={weather}
+          onChange={setPrefs}
+          onClose={() => setLayersOpen(false)}
+        />
+      ) : null}
+
       {/* The picked place */}
-      {selected ? (
+      {selected && !layersOpen ? (
         <View style={{ position: 'absolute', left: spacing.lg, right: spacing.lg, bottom: insets.bottom + 84 }}>
           <Glass style={{ borderRadius: radius.xl }}>
             <Pressable
