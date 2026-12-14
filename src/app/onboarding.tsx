@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Banknote, CalendarDays, Camera, CircleCheck, CloudRain, Lock, MapPin, SquarePlay, Users, UtensilsCrossed } from 'lucide-react-native';
 import Animated, { Easing, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -56,6 +56,7 @@ const SLIDES: { before: string; highlight: string; after: string; body: string; 
 export default function Welcome() {
   const { start } = useLocalSearchParams<{ start?: string }>();
   const { colors, spacing, radius } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const CHOOSE = SLIDES.length;
   const [step, setStep] = useState(start === 'choose' ? CHOOSE : 0);
@@ -66,6 +67,7 @@ export default function Welcome() {
   // (No glass sits on the slides, so the quick fade is safe.)
   const entering = reduceMotion ? undefined : FadeInRight.duration(260).easing(Easing.out(Easing.cubic));
   const slide = SLIDES[step];
+  const bigText = fontScale >= 1.5;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
@@ -76,6 +78,8 @@ export default function Welcome() {
           </View>
         </View>
 
+        {/* Scrolls when the text is very large, so nothing hides behind the buttons. */}
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} showsVerticalScrollIndicator={false}>
         {onChoose ? (
           <Animated.View key="choose" entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
             <View style={{ alignItems: 'center' }}>
@@ -90,6 +94,8 @@ export default function Welcome() {
           </Animated.View>
         ) : (
           <Animated.View key={step} entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.xl }}>
+            {/* Decoration only. With very large text there's no room, so we drop it. */}
+            {bigText ? null : (
             <View style={{ gap: spacing.md, paddingVertical: spacing.lg }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {slide.cards.map((c) => (
                 <View
@@ -122,6 +128,7 @@ export default function Welcome() {
                 </View>
               ))}
             </View>
+            )}
             <View style={{ alignItems: 'center', gap: spacing.md }}>
               <View accessible accessibilityRole="header" accessibilityLabel={`${slide.before} ${slide.highlight} ${slide.after}`.trim()} style={{ alignItems: 'center', gap: 6 }}>
                 <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 44 }}>
@@ -144,6 +151,7 @@ export default function Welcome() {
             </View>
           </Animated.View>
         )}
+        </ScrollView>
 
         <View style={{ gap: spacing.lg }}>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} accessible accessibilityLabel={`Step ${step + 1} of ${CHOOSE + 1}`}>
