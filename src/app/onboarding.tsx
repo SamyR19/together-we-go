@@ -1,12 +1,13 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
-import { Banknote, CalendarDays, Camera, CircleCheck, CloudRain, Lock, MapPin, SquarePlay, UtensilsCrossed } from 'lucide-react-native';
+import { Banknote, CalendarDays, Camera, CircleCheck, CloudRain, Lock, MapPin, SquarePlay, Users, UtensilsCrossed } from 'lucide-react-native';
 import Animated, { Easing, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconTile } from '@/components/IconTile';
 import { AppText, Button } from '@/components/ui';
+import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
 import type { IconSpec } from '@/domain/categories';
 import { maxFontScale, useTheme } from '@/theme';
@@ -50,19 +51,28 @@ const SLIDES: { before: string; highlight: string; after: string; body: string; 
   },
 ];
 
-/** WELCOME: 3 quick slides, then your first name. Big headline, big Continue button. */
+/**
+ * WELCOME: 3 quick slides, then a choice: make an account, sign in, or
+ * try the demo (works offline, no account). The demo asks for a first name.
+ */
 export default function Welcome() {
+  const { start } = useLocalSearchParams<{ start?: string }>();
   const { dispatch } = useStore();
+  const { available } = useAuth();
   const { colors, spacing, radius, typography } = useTheme();
   const reduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
+  const CHOOSE = available ? SLIDES.length : -1;
+  const NAME = available ? SLIDES.length + 1 : SLIDES.length;
+  const [step, setStep] = useState(start === 'choose' && available ? SLIDES.length : 0);
   const [name, setName] = useState('');
   const [error, setError] = useState<string>();
-  const onName = step === SLIDES.length;
+  const onName = step === NAME;
+  const onChoose = step === CHOOSE;
 
-  const next = () => {
+  // `typed` comes from the keyboard's Go button, so a fast typist's last letters always count.
+  const next = (typed?: string) => {
     if (!onName) return setStep(step + 1);
-    const trimmed = name.trim();
+    const trimmed = (typed ?? name).trim();
     if (trimmed.length === 0) return setError('Add your first name so friends know who you are.');
     if (trimmed.length > 30) return setError('Keep it under 30 characters.');
     dispatch({ type: 'finishOnboarding', name: trimmed });
@@ -83,7 +93,19 @@ export default function Welcome() {
           </View>
         </View>
 
-        {onName ? (
+        {onChoose ? (
+          <Animated.View key="choose" entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
+            <View style={{ alignItems: 'center' }}>
+              <IconTile sf="person.2.fill" lucide={Users} color="#1D64D8" size={72} />
+            </View>
+            <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 42 }} accessibilityRole="header">
+              Plan with your real friends
+            </AppText>
+            <AppText tone="muted" style={{ textAlign: 'center' }}>
+              Make a free account so everyone sees the same trip on their own phone. Or try the demo first: it works with no internet.
+            </AppText>
+          </Animated.View>
+        ) : onName ? (
           <Animated.View key="name" entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
             <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 42 }}>
               What should friends call you?
@@ -102,7 +124,7 @@ export default function Welcome() {
               autoComplete="given-name"
               textContentType="givenName"
               returnKeyType="go"
-              onSubmitEditing={next}
+              onSubmitEditing={(e) => next(e.nativeEvent.text)}
               maxLength={40}
               maxFontSizeMultiplier={maxFontScale}
               style={[typography.heading, { textAlign: 'center', minHeight: 60, borderRadius: radius.lg, backgroundColor: colors.background, color: colors.text, paddingHorizontal: spacing.lg }]}
@@ -174,12 +196,20 @@ export default function Welcome() {
         )}
 
         <View style={{ gap: spacing.lg }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} accessible accessibilityLabel={`Step ${step + 1} of ${SLIDES.length + 1}`}>
-            {[...SLIDES, null].map((_, i) => (
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} accessible accessibilityLabel={`Step ${step + 1} of ${NAME + 1}`}>
+            {Array.from({ length: NAME + 1 }, (_, i) => (
               <View key={i} style={{ width: i === step ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i === step ? '#1D64D8' : colors.border }} />
             ))}
           </View>
-          <Button label={onName ? 'Get started' : 'Continue'} size="lg" fullWidth onPress={next} />
+          {onChoose ? (
+            <View style={{ gap: spacing.sm }}>
+              <Button label="Create an account" size="lg" fullWidth onPress={() => router.push('/sign-up')} />
+              <Button label="Sign in" variant="secondary" fullWidth onPress={() => router.push('/sign-in')} />
+              <Button label="Try the demo" variant="ghost" fullWidth accessibilityHint="No account needed. Works offline with pretend friends." onPress={() => next()} />
+            </View>
+          ) : (
+            <Button label={onName ? 'Get started' : 'Continue'} size="lg" fullWidth onPress={() => next()} />
+          )}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

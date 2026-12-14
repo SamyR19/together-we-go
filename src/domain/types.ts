@@ -104,6 +104,29 @@ export type TripUpdate = {
   createdAt: string;
 };
 
+/**
+ * The group summary the database sends back (from get_group_fit_summary).
+ * It has totals and ranges only, never one person's answers.
+ */
+export type GroupFitSummary = {
+  memberCount: number;
+  responses: number;
+  budgetHidden: boolean;
+  budgetMin?: number;
+  budgetMax?: number;
+  budgetHasOverlap?: boolean;
+  paceCounts: Record<Pace, number>;
+  interestCounts: Partial<Record<PlaceCategory, number>>;
+  groupHardNos: string[];
+};
+
+/** Extra facts a synced trip carries, because other people's answers stay on the server. */
+export type CloudTripInfo = {
+  summary: GroupFitSummary;
+  /** Everyone's free times (people share these so the app can find overlap). */
+  sharedAvailability: Record<string, TimeWindow[]>;
+};
+
 export type Trip = {
   id: string;
   title: string;
@@ -123,6 +146,8 @@ export type Trip = {
   messages: Message[];
   updates: TripUpdate[];
   createdAt: string;
+  /** Only on trips that sync with an account. Demo trips don't have it. */
+  cloud?: CloudTripInfo;
 };
 
 export type AppState = {

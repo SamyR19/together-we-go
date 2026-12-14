@@ -104,17 +104,11 @@ export type GroupSnapshot = {
 };
 
 export function buildSnapshot(trip: Trip): GroupSnapshot {
+  if (trip.cloud) return buildCloudSnapshot(trip);
   const prefs = trip.preferences.filter((p) => trip.members.some((m) => m.userId === p.userId));
   const memberCount = trip.members.length;
   const responses = prefs.length;
   const budget = summarizeBudget(prefs);
-
-  const everyone = findSharedWindows(
-    prefs.map((p) => p.availability),
-    Math.max(1, responses),
-  );
-  const most = responses >= 3 ? findSharedWindows(prefs.map((p) => p.availability), responses - 1) : [];
-  const bestWindows = everyone.length > 0 ? everyone : most;
 
   const interestCounts: Partial<Record<PlaceCategory, number>> = {};
   for (const p of prefs) for (const i of p.interests) interestCounts[i] = (interestCounts[i] ?? 0) + 1;
@@ -123,6 +117,51 @@ export function buildSnapshot(trip: Trip): GroupSnapshot {
   for (const p of prefs) paceCounts[p.pace]++;
 
   const groupHardNos = [...new Set(prefs.flatMap((p) => p.hardNos.map((h) => h.toLowerCase())))].sort();
+  return finishSnapshot(memberCount, responses, budget, prefs.map((p) => p.availability), interestCounts, paceCounts, groupHardNos);
+}
+
+/**
+ * A synced trip: other people's answers never reach this phone. The
+ * database sends a summary (totals and ranges), plus everyone's free times.
+ */
+function buildCloudSnapshot(trip: Trip): GroupSnapshot {
+  const { summary, sharedAvailability } = trip.cloud!;
+  const budget: BudgetSummary =
+    summary.budgetHidden || summary.budgetMin === undefined || summary.budgetMax === undefined
+      ? { hidden: true, responses: summary.responses }
+      : {
+          hidden: false,
+          responses: summary.responses,
+          min: summary.budgetMin,
+          max: summary.budgetMax,
+          hasOverlap: summary.budgetHasOverlap ?? summary.budgetMin <= summary.budgetMax,
+          ceiling: summary.budgetMax,
+        };
+  const windows = Object.values(sharedAvailability).filter((w) => w.length > 0);
+  return finishSnapshot(
+    Math.max(summary.memberCount, trip.members.length),
+    summary.responses,
+    budget,
+    windows,
+    summary.interestCounts,
+    summary.paceCounts,
+    [...summary.groupHardNos].map((h) => h.toLowerCase()).sort(),
+  );
+}
+
+function finishSnapshot(
+  memberCount: number,
+  responses: number,
+  budget: BudgetSummary,
+  availability: TimeWindow[][],
+  interestCounts: Partial<Record<PlaceCategory, number>>,
+  paceCounts: Record<'relaxed' | 'balanced' | 'busy', number>,
+  groupHardNos: string[],
+): GroupSnapshot {
+  const answered = Math.max(1, availability.length);
+  const everyone = findSharedWindows(availability, answered);
+  const most = availability.length >= 3 ? findSharedWindows(availability, availability.length - 1) : [];
+  const bestWindows = everyone.length > 0 ? everyone : most;
 
   const headlines: string[] = [];
   if (responses === 0) {

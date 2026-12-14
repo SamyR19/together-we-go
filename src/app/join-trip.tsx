@@ -8,11 +8,12 @@ import { buildJoinableTrip } from '@/data/seed';
 import { normalizeJoinCode, validateJoinCode } from '@/services/validation';
 
 export default function JoinTrip() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, mode, joinWithCode } = useStore();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
-  const join = () => {
+  const join = async () => {
     const formatError = validateJoinCode(code);
     if (formatError) return setError(formatError);
     const normalized = normalizeJoinCode(code);
@@ -20,6 +21,16 @@ export default function JoinTrip() {
     if (existing) {
       router.dismiss();
       router.push(`/trip/${existing.id}`);
+      return;
+    }
+    if (mode === 'cloud') {
+      // Account mode: the database checks the code and adds you to the trip.
+      setBusy(true);
+      const result = await joinWithCode(normalized);
+      setBusy(false);
+      if (!result.tripId) return setError(result.error);
+      router.dismiss();
+      router.push(`/trip/${result.tripId}`);
       return;
     }
     // Demo mode: the only joinable trip is the Seattle one.
@@ -34,7 +45,7 @@ export default function JoinTrip() {
     <SheetScreen
       title="Join a trip"
       subtitle="Ask the organizer for the 6-character code"
-      footer={<Button label="Join trip" size="lg" fullWidth onPress={join} />}>
+      footer={<Button label="Join trip" size="lg" fullWidth loading={busy} onPress={join} />}>
       <Card>
         <TextField
           label="Join code"
@@ -52,9 +63,11 @@ export default function JoinTrip() {
           onSubmitEditing={join}
         />
       </Card>
-      <AppText variant="small" tone="muted">
-        Demo tip: try the code SEAWKD to join a friend&apos;s Seattle trip.
-      </AppText>
+      {mode === 'demo' ? (
+        <AppText variant="small" tone="muted">
+          Demo tip: try the code SEAWKD to join a friend&apos;s Seattle trip.
+        </AppText>
+      ) : null}
     </SheetScreen>
   );
 }

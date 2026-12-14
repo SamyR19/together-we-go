@@ -39,7 +39,7 @@ export default function People() {
   const doneCount = trip.members.filter((m) => m.groupFitDone).length;
 
   const leave = () =>
-    Alert.alert(`Leave ${trip.title}?`, 'The trip and your private Group Fit answers will be removed from this phone. You can join again later with the code.', [
+    Alert.alert(`Leave ${trip.title}?`, 'The trip leaves your list and your private Group Fit answers are deleted. You can join again later with the code.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Leave trip',

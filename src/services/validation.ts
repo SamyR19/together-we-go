@@ -78,3 +78,28 @@ export function validateBudget(min: number, max: number): string | null {
   if (max > 5000) return 'Keep the daily budget under $5,000.';
   return null;
 }
+
+/** A first name for your account (shown to friends in your trips). */
+export function validateName(name: string): string | null {
+  const t = name.trim();
+  if (t.length === 0) return 'Add your first name so friends know who you are.';
+  if (t.length > 30) return 'Keep it under 30 characters.';
+  return null;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function validateEmail(email: string): string | null {
+  const t = email.trim();
+  if (t.length === 0) return 'Enter your email.';
+  if (!EMAIL_RE.test(t)) return 'That doesn\'t look like an email. Check for a typo, like "name@school.org".';
+  return null;
+}
+
+/** At least 8 characters, with at least one letter and one number. */
+export function validatePassword(password: string): string | null {
+  if (password.length < 8) return 'Use at least 8 characters.';
+  if (password.length > 72) return 'Use 72 characters or fewer.';
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'Mix in at least one letter and one number.';
+  return null;
+}

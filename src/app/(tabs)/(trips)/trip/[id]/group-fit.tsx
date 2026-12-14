@@ -109,7 +109,9 @@ function GroupFitForm({ tripId }: { tripId: string }) {
 
   return (
     <ScreenScroll>
-      <AppText tone="muted">Answer for yourself. Only you can see these answers. The group sees a combined summary.</AppText>
+      <AppText tone="muted">
+        Answer for yourself. Only you can see your budget, pace, likes, and &quot;no&quot; list; the group sees a combined summary. Your free times are shared with the trip so the app can find times that work for everyone.
+      </AppText>
 
       <Card>
         <AppText variant="heading">1. When are you free?</AppText>

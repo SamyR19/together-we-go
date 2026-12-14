@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider } from '@/data/auth';
 import { StoreProvider } from '@/data/store';
 import { sheetOptions } from '@/navigation/stackOptions';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -28,6 +29,10 @@ function RootStack() {
         <Stack.Screen name="add-expense" options={sheet} />
         <Stack.Screen name="import" options={sheet} />
         <Stack.Screen name="chat" />
+        <Stack.Screen name="sign-in" options={sheet} />
+        <Stack.Screen name="sign-up" options={sheet} />
+        <Stack.Screen name="forgot-password" options={sheet} />
+        <Stack.Screen name="reset-password" options={{ ...sheet, gestureEnabled: false }} />
       </Stack>
     </NavThemeProvider>
   );
@@ -38,9 +43,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <StoreProvider>
-            <RootStack />
-          </StoreProvider>
+          <AuthProvider>
+            <StoreProvider>
+              <RootStack />
+            </StoreProvider>
+          </AuthProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

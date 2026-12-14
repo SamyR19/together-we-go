@@ -28,14 +28,38 @@ This is the first working version of Together We Go. It runs on your phone in **
 
 To try it in a web browser instead, run `npm run web`. The map is phone-only, so the web shows a list there.
 
-## What is "demo mode"?
+## Two ways to use it: demo or account
 
-Right now everything is saved **on your phone only**. The app comes with a sample trip, "Chicago Spring Break," with five pretend friends who have already added ideas, voted, and paid for things. This lets one person show every feature during the FBLA presentation.
+After the welcome slides, you pick one:
+
+**Try the demo (no account, no internet).** Everything is saved on your phone only. The app comes with a sample trip, "Chicago Spring Break," with five pretend friends who have already added ideas, voted, and paid for things. This lets one person show every feature to judges, even in airplane mode.
 
 - To join a second trip, tap **Join trip** and type the code **SEAWKD**.
 - To start over, go to **Profile → Reset the demo**.
 
-The Supabase database is built and secured (see [Database Guide](../supabase/README.md)), but the app does **not** sync with it yet. That is the next big step.
+**Create an account (email and password).** Your trips are saved in our Supabase database, so friends see the same trip on their own phones.
+
+- **Sign up** asks for your first name, email, and a password (at least 8 characters, with a letter and a number). Mistakes show in red with an icon and plain words.
+- **Sign in** and **Forgot password?** are on the same screens. The reset email has a link that opens the app so you can pick a new password.
+- **Sign out** is on the Profile screen. Your trips stay in your account.
+
+### How syncing works (signed in)
+
+1. When you change something (vote, add an idea, send a message), you see it right away.
+2. In the background, the app saves just that change to the database. If it fails (no internet), you get a message and the app shows the last saved version again, so it never lies.
+3. Friends' phones get the change live through **Supabase Realtime** (chat, votes, ideas, the plan, and costs). Every phone also refreshes when you open the app.
+4. A copy is kept on the phone, so your trips still show if the internet is slow.
+
+### Privacy, same as before
+
+- Your **budget, pace, likes, and "no" list** are readable only by you (a database rule called Row Level Security). The group sees a **summary** from the `get_group_fit_summary` function: ranges and counts, no names. Budgets stay hidden until 3 people answer.
+- Your **free times** are shared with people in the trip, so the app can find times that work for everyone.
+- Leaving a trip deletes your private answers (another database rule).
+
+### Settings in the Supabase dashboard (for the team, not the app)
+
+- **Authentication → Sign In / Providers → Email → "Confirm email."** If it's on, new accounts must tap a link in their email before signing in. For judging, turning it **off** lets people sign up and start right away.
+- **Authentication → URL Configuration → Redirect URLs.** Add `exp://**` (Expo Go) and `togetherwego://**` (a future app build) so the "reset password" link can open the app.
 
 ## What each screen does
 
@@ -74,7 +98,9 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 
 ## Known limits (honest list)
 
-- No real accounts or syncing yet. Two phones cannot see the same trip.
+- The cover picture you pick is saved on your phone, because the database has no "cover" column yet. Friends see a cover picked from the trip's id. Adding a `cover` column would fix this.
+- If you change something with no internet while signed in, it doesn't save. You see a message and can try again. (Demo mode works fully offline.)
+- Two separate accounts on two phones haven't been tested together yet. The syncing code has automated tests that check every database call it makes.
 - The share sheet ("Share to Together We Go" from TikTok) needs a development build, not Expo Go. Today you paste links instead.
 - Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
 - Trips made before this update had an emoji cover. The app changes them to the closest new cover when it opens.
@@ -86,5 +112,6 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 | `src/app/` | One file per screen (Expo Router) |
 | `src/components/` | Shared pieces: `glass/` (Glass, GlassButton, GlassChip), `list/` (iPhone-style Section and Row), Icon, trip cards |
 | `src/services/` | The "brains": Group Fit math, decision scoring, plan conflicts, cost splitting, link reading. All have tests. |
-| `src/data/` | The demo trip, the list of actions (reducer), and saving to the phone |
+| `src/data/` | The demo trip, the list of actions (reducer), and saving to the phone. `auth.tsx` handles sign-up, sign-in, and sign-out. `store.tsx` picks demo or account mode. |
+| `src/cloud/` | Syncing: `load.ts` downloads your trips, `rows.ts` turns database rows into app data, `sync.ts` saves each change. All tested. |
 | `src/domain/` | The shapes of our data (Trip, Place, Vote, and so on) |

@@ -1,52 +1,202 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Alert, AppState as PhoneState } from 'react-native';
 
+import { loadCloudState } from '@/cloud/load';
+import { joinTripByCode, pushAction } from '@/cloud/sync';
 import type { AppState, Trip } from '@/domain/types';
+import { supabase } from '@/lib/supabase';
 
+import { useAuth } from './auth';
 import { reducer, type Action } from './reducer';
 import { buildInitialState } from './seed';
 
 /**
- * DEMO-MODE DATA STORE ("LocalRepository" in docs/04-architecture.md)
- * Keeps all trip data on the phone and saves it with AsyncStorage, so
- * it survives closing the app. No internet needed.
+ * THE DATA STORE: one place every screen reads trips from.
+ *
+ * Two modes, same screens:
+ * - DEMO (signed out): everything lives on this phone and works offline,
+ *   with pretend friends. Saved with AsyncStorage.
+ * - ACCOUNT (signed in): changes show up instantly on this phone, then
+ *   get saved to Supabase. Other phones in the trip get them live
+ *   (Supabase Realtime), and a copy is kept on the phone for slow internet.
  */
 const STORAGE_KEY = 'together-we-go/state/v1';
+const COVERS_KEY = 'together-we-go/covers/v1';
+const cloudKey = (userId: string) => `together-we-go/cloud/v1/${userId}`;
+
+/** Tables that, when someone else changes them, should refresh this phone. */
+const LIVE_TABLES = ['messages', 'votes', 'poll_options', 'saved_places', 'itinerary_items', 'expenses', 'trip_updates', 'polls'] as const;
+
+export type Mode = 'demo' | 'cloud';
 
 type Store = {
   state: AppState;
   dispatch: (action: Action) => void;
   ready: boolean;
+  mode: Mode;
+  /** Account mode only: true while changes are still being saved. */
+  saving: boolean;
+  /** Account mode only: the last problem reaching the database, if any. */
+  syncProblem?: string;
+  /** Download the latest from the database (account mode). */
+  refresh: () => Promise<void>;
+  /** Account mode: join with a code. Returns the trip id or an error to show. */
+  joinWithCode: (code: string) => Promise<{ tripId?: string; error?: string }>;
 };
 
 const StoreContext = createContext<Store | null>(null);
 
+/** Picks the right store for whoever is signed in (or the demo). */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, buildInitialState);
-  const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
+  const { session, loading } = useAuth();
+  if (loading) return <StoreContext.Provider value={LOADING}>{children}</StoreContext.Provider>;
+  const userId = session?.user.id;
+  // A new "key" gives each person (and the demo) a fresh, separate store.
+  return (
+    <ModeStore key={userId ?? 'demo'} userId={userId}>
+      {children}
+    </ModeStore>
+  );
+}
 
-  // Load saved data once when the app opens.
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) dispatch({ type: 'hydrate', state: JSON.parse(raw) as AppState });
-      })
-      .catch(() => {
-        // If saved data is broken, start fresh with the demo.
-      })
-      .finally(() => {
-        loaded.current = true;
-        setReady(true);
-      });
+const noop = async () => {};
+const LOADING: Store = {
+  state: { meId: '', onboarded: false, people: {}, trips: [] },
+  dispatch: () => {},
+  ready: false,
+  mode: 'demo',
+  saving: false,
+  refresh: noop,
+  joinWithCode: async () => ({ error: 'Still loading. Try again in a second.' }),
+};
+
+function ModeStore({ userId, children }: { userId?: string; children: ReactNode }) {
+  const mode: Mode = userId ? 'cloud' : 'demo';
+  const key = userId ? cloudKey(userId) : STORAGE_KEY;
+  const [state, setState] = useState<AppState>(() => (userId ? { meId: userId, onboarded: true, people: {}, trips: [] } : buildInitialState()));
+  const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [syncProblem, setSyncProblem] = useState<string>();
+  const stateRef = useRef(state);
+  const loaded = useRef(false);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const pending = useRef(0);
+  const covers = useRef<Record<string, string>>({});
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const commit = useCallback((next: AppState) => {
+    stateRef.current = next;
+    setState(next);
   }, []);
 
-  // Save after every change (only after loading, so we don't overwrite saved data).
-  useEffect(() => {
-    if (loaded.current) void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
+  // Download the latest (account mode). Skipped while our own changes are still saving,
+  // so a half-saved change never disappears from the screen.
+  const refresh = useCallback(async () => {
+    if (!userId || pending.current > 0) return;
+    try {
+      const fresh = await loadCloudState(supabase, userId, covers.current);
+      if (pending.current === 0) commit(fresh);
+      setSyncProblem(undefined);
+    } catch (e) {
+      setSyncProblem(e instanceof Error ? e.message : 'Could not reach the database.');
+    }
+  }, [userId, commit]);
 
-  const value = useMemo(() => ({ state, dispatch, ready }), [state, ready]);
+  const refreshSoon = useCallback(() => {
+    clearTimeout(refreshTimer.current);
+    refreshTimer.current = setTimeout(() => void refresh(), 350);
+  }, [refresh]);
+
+  // Load what's saved on the phone first (instant, works offline), then the latest from the database.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [raw, rawCovers] = await Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(COVERS_KEY)]);
+        if (rawCovers) covers.current = JSON.parse(rawCovers) as Record<string, string>;
+        if (raw && !cancelled) commit(reducer(stateRef.current, { type: 'hydrate', state: JSON.parse(raw) as AppState }));
+      } catch {
+        // Broken saved data: start fresh.
+      }
+      if (cancelled) return;
+      loaded.current = true;
+      setReady(true);
+      if (userId) void refresh();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [key, userId, commit, refresh]);
+
+  // Save a copy on the phone after every change.
+  useEffect(() => {
+    if (loaded.current) void AsyncStorage.setItem(key, JSON.stringify(state));
+  }, [key, state]);
+
+  // Live updates: when a friend votes or sends a message, refresh this phone.
+  useEffect(() => {
+    if (!userId) return;
+    let channel = supabase.channel(`twg-live-${userId}`);
+    for (const table of LIVE_TABLES) channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, refreshSoon);
+    channel.subscribe();
+    const sub = PhoneState.addEventListener('change', (s) => {
+      if (s === 'active') refreshSoon();
+    });
+    return () => {
+      sub.remove();
+      clearTimeout(refreshTimer.current);
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, refreshSoon]);
+
+  const dispatch = useCallback(
+    (action: Action) => {
+      const before = stateRef.current;
+      const after = reducer(before, action);
+      commit(after);
+      if (!userId) return;
+
+      if (action.type === 'createTrip') {
+        covers.current = { ...covers.current, [action.id]: action.trip.cover };
+        void AsyncStorage.setItem(COVERS_KEY, JSON.stringify(covers.current));
+      }
+
+      // Save changes one at a time, in order.
+      pending.current += 1;
+      setSaving(true);
+      queue.current = queue.current
+        .then(() => pushAction(supabase, userId, action, before, after))
+        .then(() => setSyncProblem(undefined))
+        .catch((e: unknown) => {
+          const message = e instanceof Error ? e.message : 'Something went wrong.';
+          setSyncProblem(message);
+          Alert.alert("That didn't save", `${message}\n\nWe'll show the latest saved version.`);
+        })
+        .finally(() => {
+          pending.current -= 1;
+          if (pending.current === 0) {
+            setSaving(false);
+            refreshSoon();
+          }
+        });
+    },
+    [userId, commit, refreshSoon],
+  );
+
+  const joinWithCode = useCallback(
+    async (code: string) => {
+      const result = await joinTripByCode(supabase, code);
+      if (result.tripId) await refresh();
+      return result;
+    },
+    [refresh],
+  );
+
+  const value = useMemo(
+    () => ({ state, dispatch, ready, mode, saving, syncProblem, refresh, joinWithCode }),
+    [state, dispatch, ready, mode, saving, syncProblem, refresh, joinWithCode],
+  );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
