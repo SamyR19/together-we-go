@@ -89,6 +89,37 @@ npm run start:go
 
 Scan the QR code with the Camera app (iPhone). Your phone and computer must be on the same Wi-Fi; if not, add `-- --tunnel`. Everything works in Expo Go except **Share to Together We Go**, which needs the real build above. See the [MVP Guide](09-mvp-guide.md) for a full walk-through.
 
+### TestFlight (later, only if you decide to pay for it)
+
+TestFlight lets judges or classmates install the app from a link, with no cable. It **needs a paid Apple Developer account** ($99 a year). That's your call; nothing below has been run.
+
+Everything in the project is ready for it:
+
+- `app.json` has the bundle ID `com.togetherwego.app`, the icon, the launch screen, and `usesNonExemptEncryption: false` (so Apple doesn't ask about encryption every upload).
+- `eas.json` has three build types:
+
+| Build | Who it's for | Installs how |
+|---|---|---|
+| `development` | Us, while coding | Cable or QR code, connects to `npm start` |
+| `preview` | A few testers' phones you register | Link from Expo |
+| `production` | TestFlight and the App Store | TestFlight app; the build number goes up by itself |
+
+Steps:
+
+1. Join the Apple Developer Program at developer.apple.com (needs a parent if you're under 18).
+2. Install the tools and sign in to Expo: `npm install -g eas-cli`, then `eas login`.
+3. Give the cloud build our Supabase address and public key (the `.env` file is never uploaded). Run each once, pasting the values from `.env`:
+
+```bash
+eas env:create --name EXPO_PUBLIC_SUPABASE_URL --environment production --visibility plaintext
+eas env:create --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --environment production --visibility plaintext
+```
+
+4. Build: `eas build --platform ios --profile production`. EAS asks to sign in to Apple and makes the certificates, including the share extension and its app group (`group.com.togetherwego.app`).
+5. Send it to TestFlight: `eas submit --platform ios --latest`. In App Store Connect, add testers by email.
+
+The first build takes about 20 minutes. Apple's review for outside testers usually takes a day.
+
 ## 4. Commands
 
 | Command | What it does |
