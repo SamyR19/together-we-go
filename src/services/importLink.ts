@@ -83,3 +83,57 @@ export function guessCategory(name: string): PlaceCategory {
   if (/(pizza|burger|taco|grill|kitchen|restaurant|diner|sushi|bbq|food)/.test(n)) return 'food';
   return 'attraction';
 }
+
+/** Lowercase, drop punctuation and "the", squash spaces: "The Bean!" → "bean". */
+export function normalizeName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\bthe\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Same link, ignoring http/https, "www.", a trailing slash, and tracking bits after "?". */
+export function normalizeUrl(url: string): string {
+  return url
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '');
+}
+
+/** How many single-letter edits turn `a` into `b` (Levenshtein distance). */
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const keep = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = keep;
+    }
+  }
+  return row[b.length];
+}
+
+/**
+ * US-13: is this idea already saved? Matches the same link, or a name
+ * that's the same or very close ("Lou Malnati's" vs "Lou Malnatis Pizza" no,
+ * "Lou Malnatis" yes). Returns the saved idea so we can name it.
+ */
+export function findDuplicate<T extends { name: string; sourceUrl?: string }>(places: T[], next: { name: string; url?: string }): T | undefined {
+  const url = next.url ? normalizeUrl(next.url) : '';
+  const name = normalizeName(next.name);
+  return places.find((p) => {
+    if (url && p.sourceUrl && normalizeUrl(p.sourceUrl) === url) return true;
+    const other = normalizeName(p.name);
+    if (!name || !other) return false;
+    if (name === other) return true;
+    const longest = Math.max(name.length, other.length);
+    return longest >= 4 && editDistance(name, other) / longest <= 0.2;
+  });
+}

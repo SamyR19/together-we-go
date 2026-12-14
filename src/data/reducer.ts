@@ -10,7 +10,7 @@ import type {
   TripUpdate,
   VoteChoice,
 } from '@/domain/types';
-import { swapInBackup } from '@/services/itinerary';
+import { moveToDay, swapInBackup } from '@/services/itinerary';
 import { formatWindow } from '@/services/time';
 
 import { newId, newJoinCode } from './ids';
@@ -30,6 +30,7 @@ export type Action =
   | { type: 'addToPlan'; tripId: string; placeId: string; start: string; end: string; status: ItemStatus; backupForId?: string }
   | { type: 'setItemStatus'; tripId: string; itemId: string; status: ItemStatus }
   | { type: 'removeItem'; tripId: string; itemId: string }
+  | { type: 'moveItem'; tripId: string; itemId: string; day: string }
   | { type: 'swapBackup'; tripId: string; backupId: string }
   | { type: 'addExpense'; tripId: string; expense: Omit<Expense, 'id' | 'createdAt'> }
   | { type: 'settleShare'; tripId: string; expenseId: string; userId: string }
@@ -144,6 +145,13 @@ export function reducer(state: AppState, action: Action): AppState {
       return editTrip(state, action.tripId, (t) => ({
         ...t,
         itinerary: t.itinerary.map((i) => (i.id === action.itemId ? { ...i, status: action.status } : i)),
+      }));
+
+    case 'moveItem':
+      // The item and its backup move together, keeping their times.
+      return editTrip(state, action.tripId, (t) => ({
+        ...t,
+        itinerary: t.itinerary.map((i) => (i.id === action.itemId || i.backupForId === action.itemId ? { ...i, ...moveToDay(i, action.day) } : i)),
       }));
 
     case 'removeItem':

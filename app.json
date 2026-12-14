@@ -8,14 +8,14 @@
     "scheme": "togetherwego",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.togetherwego.app",
       "supportsTablet": false
     },
     "android": {
       "package": "com.togetherwego.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0B6E69",
+        "backgroundColor": "#1D64D8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -32,10 +32,25 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FAF8F5",
+          "backgroundColor": "#1D64D8",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
-          "dark": { "backgroundColor": "#101418" }
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#0B2A52"
+          }
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsText": true
+          },
+          "androidIntentFilters": [
+            "text/*"
+          ]
         }
       ]
     ],

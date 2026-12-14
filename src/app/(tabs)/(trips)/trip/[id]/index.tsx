@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, Copy, Lightbulb, MessageCircle, Share2, UserRound, Users, Wallet } from 'lucide-react-native';
+import { CalendarDays, Copy, Lightbulb, MessageCircle, Share2, Star, UserRound, Users, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 
@@ -101,6 +101,12 @@ export default function TripPage() {
               value={String(trip.members.length)}
               icon={{ sf: 'person.2.fill', fallback: UserRound, color: '#0E8A8A' }}
               onPress={() => router.push(`/trip/${trip.id}/people`)}
+            />
+            <Row
+              title="Recap"
+              subtitle="What you did, favorites, and what it cost"
+              icon={{ sf: 'star.fill', fallback: Star, color: '#E0A100' }}
+              onPress={() => router.push(`/trip/${trip.id}/recap`)}
             />
             <Row
               title="Chat"

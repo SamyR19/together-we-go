@@ -152,3 +152,28 @@ export function rankOptions(trip: Trip): { fits: ScoredOption[]; doesNotFit: Sco
 export function isTie(fits: ScoredOption[]): boolean {
   return fits.length >= 2 && fits[0].score === fits[1].score && fits[0].tally.yes === fits[1].tally.yes;
 }
+
+/** US-18: how close the top two must be (in points out of 100) to count as a tie. */
+export const TIE_POINTS = 5;
+
+/**
+ * The ideas still in the running when the top is too close to call:
+ * every idea within 5 points of #1 (up to 4). Empty when there's a clear winner.
+ */
+export function tieContenders(fits: ScoredOption[]): ScoredOption[] {
+  if (fits.length < 2) return [];
+  const best = fits[0].score ?? 0;
+  const close = fits.filter((o) => best - (o.score ?? 0) <= TIE_POINTS).slice(0, 4);
+  return close.length >= 2 ? close : [];
+}
+
+/** The wheel only includes ideas that nobody voted "Not for me" on. */
+export function wheelOptions(contenders: ScoredOption[]): ScoredOption[] {
+  return contenders.filter((o) => o.tally.no === 0);
+}
+
+/** Picks one at random. `random` is passed in so tests can check it. */
+export function spinWheel<T>(options: T[], random: () => number = Math.random): T | undefined {
+  if (options.length === 0) return undefined;
+  return options[Math.min(options.length - 1, Math.floor(random() * options.length))];
+}

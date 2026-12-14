@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarPlus, Handshake, Lightbulb, Plus } from 'lucide-react-native';
+import { CalendarPlus, Lightbulb, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -10,12 +10,13 @@ import { ScreenScroll } from '@/components/ScreenScroll';
 import { Missing } from '@/components/trip/Missing';
 import { PlaceMeta } from '@/components/trip/PlaceMeta';
 import { ScoreBar } from '@/components/trip/ScoreBar';
+import { TieBreaker } from '@/components/trip/TieBreaker';
 import { VoteButtons } from '@/components/trip/VoteButtons';
 import { IconTile } from '@/components/IconTile';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { PLACE_CATEGORIES } from '@/domain/categories';
-import { isTie, rankOptions, WEIGHTS, type ScoredOption } from '@/services/decision';
+import { rankOptions, tieContenders, WEIGHTS, type ScoredOption } from '@/services/decision';
 import { useTheme } from '@/theme';
 
 const PART_NAMES: Record<keyof typeof WEIGHTS, string> = {
@@ -38,6 +39,7 @@ export default function Ideas() {
   if (!trip) return <Missing />;
 
   const { fits, doesNotFit } = rankOptions(trip);
+  const contenders = tieContenders(fits);
   const planned = new Set(trip.itinerary.map((i) => i.placeId));
   const addIdea = () => router.push({ pathname: '/add-idea', params: { id: trip.id } });
 
@@ -58,17 +60,7 @@ export default function Ideas() {
           </Card>
         ) : null}
 
-        {isTie(fits) ? (
-          <Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-              <IconTile sf="equal.circle.fill" lucide={Handshake} color="#8E4FD6" size={28} />
-              <AppText variant="bodyStrong">It&apos;s a tie at the top</AppText>
-            </View>
-            <AppText variant="small" tone="muted">
-              More &quot;yes&quot; votes wins, then the cheaper one, then A to Z. Anyone who hasn&apos;t voted can break it.
-            </AppText>
-          </Card>
-        ) : null}
+        {contenders.length > 0 ? <TieBreaker tripId={trip.id} contenders={contenders} /> : null}
 
         <View style={{ gap: spacing.md }}>
           {fits.map((o, i) => (

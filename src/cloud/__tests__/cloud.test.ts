@@ -17,7 +17,7 @@ const T0 = '2026-12-01T10:00:00+00:00';
 function rows(over: Partial<CloudRows> = {}): CloudRows {
   return {
     me: { id: ME, display_name: 'Sam', avatar_url: null, created_at: T0 },
-    trips: [{ id: TRIP, title: 'Chicago', destination: 'Chicago, IL', start_date: '2027-03-12', end_date: '2027-03-14', owner_id: ME, currency: 'USD', join_code: 'ABC234', created_at: T0 }],
+    trips: [{ id: TRIP, title: 'Chicago', destination: 'Chicago, IL', start_date: '2027-03-12', end_date: '2027-03-14', owner_id: ME, currency: 'USD', join_code: 'ABC234', created_at: T0, cover: null }],
     members: [
       { trip_id: TRIP, user_id: ME, role: 'organizer', join_status: 'joined', privacy_settings: {}, group_fit_done: true, joined_at: T0 },
       { trip_id: TRIP, user_id: AMY, role: 'member', join_status: 'joined', privacy_settings: {}, group_fit_done: false, joined_at: T0 },
@@ -104,6 +104,13 @@ describe('Turning database rows into app data', () => {
     expect(t.preferences).toHaveLength(1);
     expect(t.preferences[0]).toMatchObject({ userId: ME, budgetMin: 40, budgetMax: 120, interests: ['museum', 'food'], pace: 'relaxed' });
     expect(t.preferences[0].availability).toEqual([{ start: '2027-03-13T10:00:00', end: '2027-03-13T18:00:00' }]);
+  });
+
+  it('uses the cover saved in the database first, and ignores unknown ones', () => {
+    const base = rows();
+    const withCover = (cover: string) => ({ ...base, trips: [{ ...base.trips[0], cover }], covers: { [TRIP]: 'beach' } });
+    expect(buildCloudState(ME, withCover('forest')).trips[0].cover).toBe('forest');
+    expect(buildCloudState(ME, withCover('not-a-cover')).trips[0].cover).toBe('beach');
   });
 
   it('uses the cover picked on this phone when there is one', () => {

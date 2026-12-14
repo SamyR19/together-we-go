@@ -61,9 +61,13 @@ export function colorFor(userId: string): string {
 }
 
 /**
- * The database has no "cover" column, so the cover you pick is saved on
- * your phone. Friends' phones pick one from the trip id (always the same one).
+ * Trips save their cover in the database (the `cover` column, added in Phase 3).
+ * Older trips without one get a cover picked from the trip id (always the same one).
  */
+function isCoverId(id: string): boolean {
+  return (COVER_IDS as string[]).includes(id);
+}
+
 export function defaultCover(tripId: string): string {
   return COVER_IDS[hash(tripId) % COVER_IDS.length];
 }
@@ -128,7 +132,7 @@ export type CloudRows = {
   myPreferences: Tables<'preferences'>[];
   availability: Tables<'availability'>[];
   summaries: Record<string, Json | null>;
-  /** Covers picked on this phone, by trip id */
+  /** Covers picked on this phone, by trip id (only used for trips made before the cover column) */
   covers: Record<string, string>;
 };
 
@@ -256,7 +260,7 @@ export function buildCloudState(userId: string, rows: CloudRows): AppState {
       endDate: t.end_date ?? t.start_date ?? '',
       currency: t.currency,
       joinCode: t.join_code,
-      cover: rows.covers[t.id] ?? defaultCover(t.id),
+      cover: (t.cover && isCoverId(t.cover) ? t.cover : undefined) ?? rows.covers[t.id] ?? defaultCover(t.id),
       members,
       preferences,
       places,

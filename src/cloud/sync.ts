@@ -39,7 +39,7 @@ export async function pushAction(client: Client, userId: string, action: Action,
       const t = action.trip;
       await run(
         'create the trip',
-        client.from('trips').insert({ id: action.id, title: t.title.trim(), destination: t.destination.trim() || null, start_date: t.startDate || null, end_date: t.endDate || null }),
+        client.from('trips').insert({ id: action.id, title: t.title.trim(), destination: t.destination.trim() || null, start_date: t.startDate || null, end_date: t.endDate || null, cover: t.cover }),
       );
       return;
     }

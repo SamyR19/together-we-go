@@ -1,6 +1,6 @@
 import type { ItineraryItem } from '@/domain/types';
 
-import { dayKey, toMs } from './time';
+import { dayKey, fromMs, toMs } from './time';
 
 /**
  * ITINERARY SERVICE
@@ -61,4 +61,18 @@ export function groupByDay(items: ItineraryItem[]): { day: string; items: Itiner
     map.set(key, [...(map.get(key) ?? []), item]);
   }
   return [...map.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => ({ day, items: list }));
+}
+
+/** US-23: the same times on a different day. Keeps the length, even past midnight. */
+export function moveToDay(item: { start: string; end: string }, day: string): { start: string; end: string } {
+  const start = `${day}${item.start.slice(10)}`;
+  return { start, end: fromMs(toMs(start) + (toMs(item.end) - toMs(item.start))) };
+}
+
+/** Would moving this item to `day` clash with something already planned that day? */
+export function moveConflict(items: ItineraryItem[], itemId: string, day: string) {
+  const item = items.find((i) => i.id === itemId);
+  if (!item) return undefined;
+  const others = items.filter((i) => i.id !== itemId && i.backupForId !== itemId);
+  return wouldConflict(others, moveToDay(item, day));
 }

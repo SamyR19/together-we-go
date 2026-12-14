@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, CloudRain, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
+import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { HeaderActions } from '@/components/HeaderActions';
 import { ScreenScroll } from '@/components/ScreenScroll';
@@ -13,8 +14,8 @@ import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { ItineraryItem } from '@/domain/types';
-import { findConflicts, groupByDay } from '@/services/itinerary';
-import { formatDay, formatTime } from '@/services/time';
+import { findConflicts, groupByDay, moveConflict } from '@/services/itinerary';
+import { daysBetween, formatDay, formatTime } from '@/services/time';
 import { useTheme } from '@/theme';
 
 /** FLEX ITINERARY: the plan, day by day, with backups ready to swap in. */
@@ -75,7 +76,24 @@ function ItemCard({ tripId, item, conflict }: { tripId: string; item: ItineraryI
   const backupPlace = backup ? trip.places.find((p) => p.id === backup.placeId) : undefined;
   const name = place?.name ?? 'Removed idea';
   const [open, setOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   const statusWord = { confirmed: 'Confirmed', flexible: 'Flexible', backup: 'Backup', completed: 'Done' }[item.status];
+
+  // US-23: move to another day, same times. Warn first if it clashes with that day's plan.
+  const move = (day: string) => {
+    const go = () => {
+      dispatch({ type: 'moveItem', tripId, itemId: item.id, day });
+      setMoving(false);
+      setOpen(false);
+    };
+    const clash = moveConflict(trip.itinerary, item.id, day);
+    if (!clash) return go();
+    const clashName = trip.places.find((p) => p.id === clash.placeId)?.name ?? 'another plan';
+    Alert.alert('Time conflict', `On ${formatDay(day)}, this overlaps ${clashName} (${formatTime(clash.start)} to ${formatTime(clash.end)}). Move anyway?`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Move anyway', onPress: go },
+    ]);
+  };
 
   return (
     <Card>
@@ -148,8 +166,22 @@ function ItemCard({ tripId, item, conflict }: { tripId: string; item: ItineraryI
             onPress={() => router.push({ pathname: '/add-to-plan', params: { id: tripId, backupFor: item.id } })}
           />
         ) : null}
+        {item.status !== 'completed' ? <Button label="Move to another day" variant="ghost" onPress={() => setMoving(!moving)} /> : null}
         <Button label="Remove" variant="ghost" onPress={() => dispatch({ type: 'removeItem', tripId, itemId: item.id })} />
       </View>
+      ) : null}
+
+      {open && moving ? (
+        <View style={{ gap: spacing.sm, paddingTop: spacing.sm }}>
+          <AppText variant="label">Move to</AppText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {daysBetween(trip.startDate, trip.endDate)
+              .filter((d) => d !== item.start.slice(0, 10))
+              .map((d) => (
+                <Chip key={d} label={formatDay(d)} selected={false} onPress={() => move(d)} />
+              ))}
+          </View>
+        </View>
       ) : null}
     </Card>
   );

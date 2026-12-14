@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ClipboardPaste } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
 import { SheetScreen } from '@/components/SheetScreen';
@@ -12,7 +12,7 @@ import { newId } from '@/data/ids';
 import { useTrip, useStore } from '@/data/store';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { PlaceCategory, SourceType } from '@/domain/types';
-import { guessCategory, parseSharedLink } from '@/services/importLink';
+import { findDuplicate, guessCategory, parseSharedLink } from '@/services/importLink';
 import { parseMoney, validatePlaceName } from '@/services/validation';
 import { useTheme } from '@/theme';
 
@@ -78,6 +78,19 @@ export default function AddIdea() {
   const save = () => {
     setSubmitted(true);
     if (nameError || costError || durationError || linkError) return;
+    // US-13: warn before saving the same idea twice.
+    const twin = findDuplicate(trip.places, { name, url: source?.url });
+    if (twin) {
+      Alert.alert('Already saved', `"${twin.name}" is already in this trip. Add anyway?`, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Add anyway', onPress: commit },
+      ]);
+      return;
+    }
+    commit();
+  };
+
+  const commit = () => {
     dispatch({
       type: 'addPlace',
       tripId: trip.id,
