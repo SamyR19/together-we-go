@@ -55,7 +55,7 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 | Prompt Coverage | 10 | See the table below |
 | Social Media Integration | 5 | Share-sheet import flow in [Architecture](docs/04-architecture.md), story US-11 |
 | Data Handling & Storage | 5 | Row Level Security in [ERD](docs/03-erd.md), security summary in [Architecture](docs/04-architecture.md) |
-| Documentation / Copyright | 5 | This README, plus a sources and credits list (coming with the code) |
+| Documentation / Copyright | 5 | This README, plus [Sources and Licenses](docs/13-sources-and-licenses.md) |
 
 ### Prompt coverage
 
@@ -77,8 +77,10 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 - [x] Social import: Share to Together We Go (needs the real app build, not Expo Go)
 - [x] P1 features: duplicate warning, tie-breaker, move to another day, trip recap
 - [x] Our own app icon and launch screen
+- [x] Phase 4: linked and pinned chat messages, invite links, new join codes, add from screenshot, offline banner, accessibility pass, TestFlight-ready settings
+- [x] Demo script and sources list
 - [ ] Usability testing, round 1 and round 2 (script ready: [Usability Test](docs/10-usability-test.md))
-- [ ] Competition demo polish
+- [ ] TestFlight (needs a paid Apple Developer account)
 
 ## Build documents
 
@@ -89,6 +91,9 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 | [Database Guide](supabase/README.md) | The live Supabase project, privacy rules, and how to test them |
 | [MVP Guide](docs/09-mvp-guide.md) | What works today, how to try it in Expo Go, and known limits |
 | [Usability Test](docs/10-usability-test.md) | A 15-minute test script for classmates, with tasks and a notes table |
+| [Accessibility Check](docs/11-accessibility-check.md) | VoiceOver, text size, contrast, touch size, and Reduce Motion results for every screen |
+| [Demo Script](docs/12-demo-script.md) | The 7-minute competition demo: what to tap, what to say, and the backup plan |
+| [Sources and Licenses](docs/13-sources-and-licenses.md) | Every library, icon, and image we use, with its license |
 | [Design Inspiration](design-inspiration/README.md) | Our mood board of screenshots, and how to add to it |
 
 ## Running the app
