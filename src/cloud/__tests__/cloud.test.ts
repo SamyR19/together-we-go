@@ -179,6 +179,31 @@ describe('Saving changes to the database', () => {
     expect(writes()[1].payload).toMatchObject({ linked_type: 'place', linked_id: PLACE });
   });
 
+  it('linking a message to a plan item and pinning it update the message row (US-30)', async () => {
+    const withItem = reducer(start(), { type: 'addToPlan', tripId: TRIP, placeId: PLACE, start: '2027-03-14T11:00:00', end: '2027-03-14T13:00:00', status: 'flexible' });
+    const itemId = withItem.trips[0].itinerary.at(-1)!.id;
+    const link = { type: 'linkMessage', tripId: TRIP, messageId: 'm1', itemId } as const;
+    const linked = reducer(withItem, link);
+    const first = fakeClient();
+    await pushAction(first.client, ME, link, withItem, linked);
+    expect(first.writes()).toHaveLength(1);
+    expect(first.writes()[0]).toMatchObject({ table: 'messages', op: 'update', payload: { linked_type: 'item', linked_id: itemId } });
+
+    const pin = { type: 'pinMessage', tripId: TRIP, messageId: 'm1', pinned: true } as const;
+    const second = fakeClient();
+    await pushAction(second.client, ME, pin, linked, reducer(linked, pin));
+    expect(second.writes()).toHaveLength(1);
+    expect(second.writes()[0]).toMatchObject({ table: 'messages', op: 'update', payload: { pinned: true } });
+  });
+
+  it('reads item links and pins from the database', () => {
+    const r = rows();
+    r.messages = [{ ...r.messages[0], linked_type: 'item', linked_id: 'i9', pinned: true }];
+    const m = buildCloudState(ME, r).trips[0].messages[0];
+    expect(m).toMatchObject({ linkedItemId: 'i9', pinned: true });
+    expect(m.linkedPlaceId).toBeUndefined();
+  });
+
   it('a first vote makes the "Ideas" poll and an option, then saves the vote', async () => {
     const before = start();
     const action = { type: 'vote', tripId: TRIP, placeId: PLACE, choice: 'yes' } as const;

@@ -223,6 +223,8 @@ export function buildCloudState(userId: string, rows: CloudRows): AppState {
         body: m.body,
         createdAt: fromDbTime(m.created_at),
         linkedPlaceId: m.linked_type === 'place' && m.linked_id ? m.linked_id : undefined,
+        linkedItemId: m.linked_type === 'item' && m.linked_id ? m.linked_id : undefined,
+        pinned: m.pinned || undefined,
       }));
 
     const updates: TripUpdate[] = rows.updates

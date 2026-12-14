@@ -286,8 +286,10 @@ As a **member**, I want a group chat inside the trip so that plans and talk stay
 As a **member**, I want to attach a message to an itinerary item, vote, or expense so that the reason for a decision is easy to find later.
 
 **Acceptance criteria**
-- [ ] A linked message shows a small tag for its item. Tapping the tag opens the item.
-- [ ] The organizer can pin important messages to the top.
+- [x] A linked message shows a small tag for its item. Tapping the tag opens the item.
+- [x] The organizer can pin important messages to the top.
+
+*Built in Phase 4: long-press a message, then "Link to an idea or plan…". The idea card and plan item show the latest linked message.*
 
 ---
 

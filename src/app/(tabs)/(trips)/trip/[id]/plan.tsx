@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { HeaderActions } from '@/components/HeaderActions';
 import { ScreenScroll } from '@/components/ScreenScroll';
 import { SectionHeader } from '@/components/SectionHeader';
+import { LinkedTalk } from '@/components/trip/LinkedTalk';
 import { Missing } from '@/components/trip/Missing';
 import { IconTile } from '@/components/IconTile';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
@@ -128,6 +129,8 @@ function ItemCard({ tripId, item, conflict }: { tripId: string; item: ItineraryI
           ) : null}
         </View>
       </Pressable>
+
+      <LinkedTalk tripId={tripId} kind="item" id={item.id} />
 
       {backup ? (
         <View style={{ borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong, padding: spacing.md, gap: spacing.sm }}>

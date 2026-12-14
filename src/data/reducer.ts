@@ -36,6 +36,8 @@ export type Action =
   | { type: 'settleShare'; tripId: string; expenseId: string; userId: string }
   | { type: 'settleBetween'; tripId: string; from: string; to: string }
   | { type: 'sendMessage'; tripId: string; body: string; linkedPlaceId?: string }
+  | { type: 'linkMessage'; tripId: string; messageId: string; placeId?: string; itemId?: string }
+  | { type: 'pinMessage'; tripId: string; messageId: string; pinned: boolean }
   | { type: 'leaveTrip'; tripId: string };
 
 const now = () => new Date().toISOString().slice(0, 19);
@@ -211,6 +213,21 @@ export function reducer(state: AppState, action: Action): AppState {
           ...t.messages,
           { id: newId('m'), senderId: me, body: action.body.trim(), createdAt: now(), linkedPlaceId: action.linkedPlaceId },
         ],
+      }));
+
+    case 'linkMessage':
+      // One link at a time: an idea, a plan item, or nothing.
+      return editTrip(state, action.tripId, (t) => ({
+        ...t,
+        messages: t.messages.map((m) =>
+          m.id === action.messageId ? { ...m, linkedPlaceId: action.itemId ? undefined : action.placeId, linkedItemId: action.itemId } : m,
+        ),
+      }));
+
+    case 'pinMessage':
+      return editTrip(state, action.tripId, (t) => ({
+        ...t,
+        messages: t.messages.map((m) => (m.id === action.messageId ? { ...m, pinned: action.pinned } : m)),
       }));
 
     case 'leaveTrip':

@@ -7,6 +7,7 @@ import { HeaderActions } from '@/components/HeaderActions';
 import { Row } from '@/components/list/Row';
 import { Section } from '@/components/list/Section';
 import { ScreenScroll } from '@/components/ScreenScroll';
+import { LinkedTalk } from '@/components/trip/LinkedTalk';
 import { Missing } from '@/components/trip/Missing';
 import { PlaceMeta } from '@/components/trip/PlaceMeta';
 import { ScoreBar } from '@/components/trip/ScoreBar';
@@ -110,6 +111,8 @@ function IdeaCard({ option, rank, tripId, planned }: { option: ScoredOption; ran
 
       <ScoreBar score={option.score ?? 0} />
       <AppText variant="small">{option.why}</AppText>
+
+      <LinkedTalk tripId={tripId} kind="place" id={option.place.id} />
 
       <VoteButtons value={myVote} placeName={option.place.name} onChange={(choice) => dispatch({ type: 'vote', tripId, placeId: option.place.id, choice })} />
 

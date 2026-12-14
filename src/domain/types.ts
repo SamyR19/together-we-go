@@ -94,7 +94,11 @@ export type Message = {
   senderId: string;
   body: string;
   createdAt: string;
+  /** US-30: a message can point at one idea or one plan item (never both). */
   linkedPlaceId?: string;
+  linkedItemId?: string;
+  /** Organizers pin important messages to the top of the chat. */
+  pinned?: boolean;
 };
 
 export type TripUpdate = {

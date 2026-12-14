@@ -30,6 +30,7 @@ function RootStack() {
         <Stack.Screen name="add-to-plan" options={sheet} />
         <Stack.Screen name="add-expense" options={sheet} />
         <Stack.Screen name="import" options={sheet} />
+        <Stack.Screen name="link-message" options={sheet} />
         <Stack.Screen name="chat" />
         <Stack.Screen name="sign-in" options={sheet} />
         <Stack.Screen name="sign-up" options={sheet} />

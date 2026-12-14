@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Action } from '@/data/reducer';
-import type { AppState, ItineraryItem, Trip } from '@/domain/types';
+import type { AppState, ItineraryItem, Message, Trip } from '@/domain/types';
 import type { Database } from '@/types/database';
 
 import { toDbTime } from './rows';
@@ -168,13 +168,21 @@ export async function pushTripDiff(client: Client, b: Trip, a: Trip): Promise<vo
   }
 
   // Chat and "what changed" notes
-  const oldMessages = new Set(b.messages.map((m) => m.id));
+  const oldMessages = new Map(b.messages.map((m) => [m.id, m]));
   for (const m of a.messages) {
-    if (oldMessages.has(m.id)) continue;
-    await run(
-      'send the message',
-      client.from('messages').insert({ id: m.id, trip_id: tripId, body: m.body, linked_type: m.linkedPlaceId ? 'place' : null, linked_id: m.linkedPlaceId ?? null }),
-    );
+    const link = messageLinkColumns(m);
+    const before = oldMessages.get(m.id);
+    if (!before) {
+      await run('send the message', client.from('messages').insert({ id: m.id, trip_id: tripId, body: m.body, ...link, pinned: !!m.pinned }));
+      continue;
+    }
+    const oldLink = messageLinkColumns(before);
+    if (oldLink.linked_type !== link.linked_type || oldLink.linked_id !== link.linked_id) {
+      await run('link the message', client.from('messages').update(link).eq('id', m.id));
+    }
+    if (!!before.pinned !== !!m.pinned) {
+      await run(m.pinned ? 'pin the message' : 'unpin the message', client.from('messages').update({ pinned: !!m.pinned }).eq('id', m.id));
+    }
   }
   const oldUpdates = new Set(b.updates.map((u) => u.id));
   for (const u of a.updates) {
@@ -243,4 +251,11 @@ export async function joinTripByCode(client: Client, code: string): Promise<{ tr
   const { data, error } = await client.rpc('join_trip_by_code', { p_code: code });
   if (error) return { error: error.message.includes('match') ? "That code didn't match any trip. Check it with your organizer." : `Couldn't join. ${error.message}` };
   return { tripId: data };
+}
+
+/** How a message's link is stored: linked_type + linked_id, both set or both empty. */
+export function messageLinkColumns(m: Message): { linked_type: 'place' | 'item' | null; linked_id: string | null } {
+  if (m.linkedItemId) return { linked_type: 'item', linked_id: m.linkedItemId };
+  if (m.linkedPlaceId) return { linked_type: 'place', linked_id: m.linkedPlaceId };
+  return { linked_type: null, linked_id: null };
 }
