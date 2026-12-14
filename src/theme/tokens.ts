@@ -57,7 +57,7 @@ export type ColorTokens = {
 export const lightColors: ColorTokens = {
   background: '#F2F2F7',
   surface: '#FFFFFF',
-  surfaceMuted: '#E9E9EF',
+  surfaceMuted: '#ECECF1',
   text: '#0B0B0F',
   textMuted: '#4A4A55',
   border: '#DCDCE2',
@@ -65,7 +65,7 @@ export const lightColors: ColorTokens = {
   primary: '#1D64D8',
   onPrimary: '#FFFFFF',
   primaryPressed: '#164FAD',
-  accent: '#C2410C',
+  accent: '#B93D0A',
   onAccent: '#FFFFFF',
   danger: '#C0262D',
   onDanger: '#FFFFFF',

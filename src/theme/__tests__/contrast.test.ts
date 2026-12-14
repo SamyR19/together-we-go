@@ -27,6 +27,10 @@ function textPairs(c: ColorTokens): [string, string, string][] {
     ['danger on dangerSoft', c.danger, c.dangerSoft],
     ['primary on surface (link/ghost button)', c.primary, c.surface],
     ['primary on background', c.primary, c.background],
+    // Phase 4 additions: chat link tags and linked-message cards sit on surfaceMuted.
+    ['primary on surfaceMuted (chat link tag)', c.primary, c.surfaceMuted],
+    ['accent on surfaceMuted', c.accent, c.surfaceMuted],
+    ['danger on surfaceMuted', c.danger, c.surfaceMuted],
   ];
   for (const [name, s] of Object.entries(c.status)) {
     pairs.push([`status ${name}`, s.fg, s.bg]);
