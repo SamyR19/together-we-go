@@ -14,7 +14,6 @@ import { swapInBackup } from '@/services/itinerary';
 import { formatWindow } from '@/services/time';
 
 import { newId, newJoinCode } from './ids';
-import { buildInitialState, buildJoinableTrip } from './seed';
 
 /**
  * Every change to the app's data goes through this one function.
@@ -23,10 +22,7 @@ import { buildInitialState, buildJoinableTrip } from './seed';
  */
 export type Action =
   | { type: 'hydrate'; state: AppState }
-  | { type: 'reset' }
-  | { type: 'finishOnboarding'; name: string }
   | { type: 'createTrip'; trip: { title: string; destination: string; startDate: string; endDate: string; cover: string }; id: string }
-  | { type: 'joinTrip'; code: string }
   | { type: 'savePreferences'; tripId: string; prefs: Omit<Preferences, 'userId'> }
   | { type: 'addPlace'; tripId: string; place: Omit<Place, 'id' | 'createdAt' | 'submittedBy'>; id: string }
   | { type: 'removePlace'; tripId: string; placeId: string }
@@ -68,16 +64,6 @@ export function reducer(state: AppState, action: Action): AppState {
         }),
       };
 
-    case 'reset':
-      return { ...buildInitialState(), onboarded: true, people: { ...buildInitialState().people, [me]: state.people[me] } };
-
-    case 'finishOnboarding':
-      return {
-        ...state,
-        onboarded: true,
-        people: { ...state.people, [me]: { ...state.people[me], name: action.name.trim() || 'You' } },
-      };
-
     case 'createTrip': {
       const trip: Trip = {
         id: action.id,
@@ -95,19 +81,6 @@ export function reducer(state: AppState, action: Action): AppState {
         createdAt: now(),
       };
       return { ...state, trips: [trip, ...state.trips] };
-    }
-
-    case 'joinTrip': {
-      const code = action.code.toUpperCase();
-      if (state.trips.some((t) => t.joinCode === code)) return state;
-      const candidate = buildJoinableTrip();
-      if (candidate.joinCode !== code) return state;
-      const joined: Trip = {
-        ...candidate,
-        members: [...candidate.members, { userId: me, role: 'member', groupFitDone: false }],
-        updates: [update('new_member', `${myName} joined the trip.`), ...candidate.updates],
-      };
-      return { ...state, trips: [joined, ...state.trips] };
     }
 
     case 'savePreferences':

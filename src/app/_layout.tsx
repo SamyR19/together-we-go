@@ -23,7 +23,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="new-trip" options={sheet} />
-        <Stack.Screen name="join-trip" options={{ ...sheet, sheetAllowedDetents: [0.6] }} />
+        <Stack.Screen name="join-trip" options={{ ...sheet, presentation: 'formSheet', sheetAllowedDetents: [0.6] }} />
         <Stack.Screen name="add-idea" options={sheet} />
         <Stack.Screen name="add-to-plan" options={sheet} />
         <Stack.Screen name="add-expense" options={sheet} />

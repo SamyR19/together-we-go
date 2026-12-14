@@ -28,14 +28,9 @@ This is the first working version of Together We Go. It runs on your phone in **
 
 To try it in a web browser instead, run `npm run web`. The map is phone-only, so the web shows a list there.
 
-## Two ways to use it: demo or account
+## Accounts: everyone uses the real app
 
-After the welcome slides, you pick one:
-
-**Try the demo (no account, no internet).** Everything is saved on your phone only. The app comes with a sample trip, "Chicago Spring Break," with five pretend friends who have already added ideas, voted, and paid for things. This lets one person show every feature to judges, even in airplane mode.
-
-- To join a second trip, tap **Join trip** and type the code **SEAWKD**.
-- To start over, go to **Profile → Reset the demo**.
+There is no demo mode. Every screen runs on real data in our Supabase database, so the app needs internet. After the welcome slides you pick **Create an account** or **Sign in**.
 
 **Create an account (email and password).** Your trips are saved in our Supabase database, so friends see the same trip on their own phones.
 
@@ -77,7 +72,7 @@ After the welcome slides, you pick one:
 | Wallet | Add costs, split evenly or by custom amounts, and see the fewest payments needed to settle up. |
 | Chat | Group messages. A message can link to an idea. |
 | Map | The whole screen is the map, with round pins and names. A glass filter button opens a glass filter panel with counts. Tap a pin to see it on glass at the bottom. |
-| Profile | Your avatar on a sky, your numbers on glass tiles, and "Reset the demo" (it asks first). |
+| Profile | Your avatar on a sky, your numbers on glass tiles, your email and sync status, and Sign out (it asks first). |
 
 ## About the design
 
@@ -99,7 +94,7 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 ## Known limits (honest list)
 
 - The cover picture you pick is saved on your phone, because the database has no "cover" column yet. Friends see a cover picked from the trip's id. Adding a `cover` column would fix this.
-- If you change something with no internet while signed in, it doesn't save. You see a message and can try again. (Demo mode works fully offline.)
+- The app needs internet. If you change something with no internet, it doesn't save. You see a message and can try again. Trips you already loaded still show.
 - Two separate accounts on two phones haven't been tested together yet. The syncing code has automated tests that check every database call it makes.
 - The share sheet ("Share to Together We Go" from TikTok) needs a development build, not Expo Go. Today you paste links instead.
 - Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
@@ -112,6 +107,6 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 | `src/app/` | One file per screen (Expo Router) |
 | `src/components/` | Shared pieces: `glass/` (Glass, GlassButton, GlassChip), `list/` (iPhone-style Section and Row), Icon, trip cards |
 | `src/services/` | The "brains": Group Fit math, decision scoring, plan conflicts, cost splitting, link reading. All have tests. |
-| `src/data/` | The demo trip, the list of actions (reducer), and saving to the phone. `auth.tsx` handles sign-up, sign-in, and sign-out. `store.tsx` picks demo or account mode. |
+| `src/data/` | The list of actions (reducer) and the store every screen reads. `auth.tsx` handles sign-up, sign-in, and sign-out. `seed.ts` is sample data used only by the automated tests. |
 | `src/cloud/` | Syncing: `load.ts` downloads your trips, `rows.ts` turns database rows into app data, `sync.ts` saves each change. All tested. |
 | `src/domain/` | The shapes of our data (Trip, Place, Vote, and so on) |

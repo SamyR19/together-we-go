@@ -199,11 +199,6 @@ describe('Input validation', () => {
 describe('Data store (reducer)', () => {
   const start = { ...buildInitialState(), onboarded: true };
 
-  it('joins the demo Seattle trip with its code, only once', () => {
-    const once = reducer(start, { type: 'joinTrip', code: 'SEAWKD' });
-    expect(once.trips.map((t) => t.id)).toContain('seattle');
-    expect(reducer(once, { type: 'joinTrip', code: 'SEAWKD' }).trips).toHaveLength(2);
-  });
 
   it('saves my Group Fit privately and marks me done', () => {
     const s = reducer(start, {

@@ -27,11 +27,14 @@ export function stackOptions(colors: ColorTokens, opts: { largeTitle?: boolean }
   };
 }
 
-/** A pop-up card that slides up from the bottom (iOS sheet with a grabber). */
+/**
+ * A pop-up card that slides up from the bottom. Tall ones use the system
+ * "modal" card: on iOS 26 a full-height formSheet hid the top of the screen
+ * (title and close button). Short ones (Join) set formSheet + a height.
+ */
 export function sheetOptions(colors: ColorTokens) {
   return {
-    presentation: 'formSheet' as const,
-    sheetAllowedDetents: [1],
+    presentation: 'modal' as const,
     sheetGrabberVisible: true,
     sheetCornerRadius: 32,
     headerShown: false,

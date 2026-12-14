@@ -30,7 +30,7 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 | Language | TypeScript |
 | Backend | Supabase (login, Postgres database, live updates, storage) |
 | Security | Row Level Security, so the database only shows you trips you belong to |
-| Offline demo | Local seed data, so the demo works without Wi-Fi |
+| Accounts | Email and password through Supabase Auth; trips sync live between phones |
 | Testing | Jest |
 
 ## Planning documents
@@ -72,7 +72,8 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 
 - [x] Planning documents
 - [x] Project setup (Expo, Supabase, database tables, design system)
-- [x] MVP in demo mode with Liquid Glass screens (see [MVP Guide](docs/09-mvp-guide.md))
+- [x] MVP with Liquid Glass screens (see [MVP Guide](docs/09-mvp-guide.md))
+- [x] Real accounts and syncing (no demo mode; the app needs internet)
 - [ ] Connect the app to Supabase (accounts and syncing)
 - [ ] Social import (share sheet)
 - [ ] P1 features

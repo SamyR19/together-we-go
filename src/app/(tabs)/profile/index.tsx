@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { LogIn, LogOut, RotateCcw, UserPlus } from 'lucide-react-native';
+import { LogOut } from 'lucide-react-native';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,10 +14,10 @@ import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
 import { useTheme } from '@/theme';
 
-/** PROFILE: you on a sky, your numbers on glass tiles, then your account (or demo tools). */
+/** PROFILE: you on a sky, your numbers on glass tiles, then your account. */
 export default function Profile() {
-  const { state, dispatch, mode, saving, syncProblem } = useStore();
-  const { session, signOut, available } = useAuth();
+  const { state, saving, syncProblem } = useStore();
+  const { session, signOut } = useAuth();
   const { colors, spacing, radius } = useTheme();
   const insets = useSafeAreaInsets();
   const me = state.people[state.meId];
@@ -55,8 +55,7 @@ export default function Profile() {
           ))}
         </View>
 
-        {mode === 'cloud' ? (
-          <>
+        <>
             <Card style={{ gap: spacing.sm, padding: spacing.xl }}>
               <AppText variant="heading">Your account</AppText>
               <AppText tone="muted">{session?.user.email}</AppText>
@@ -85,49 +84,7 @@ export default function Profile() {
                 }
               />
             </Section>
-          </>
-        ) : (
-          <>
-            <Card style={{ gap: spacing.sm, padding: spacing.xl }}>
-              <AppText variant="heading">Demo mode</AppText>
-              <AppText tone="muted">
-                Everything is saved on this phone and works with no internet. The friends in the sample trip are pretend, so one person can try every feature.
-              </AppText>
-            </Card>
-            <Section>
-              {available ? (
-                <Row
-                  title="Create an account"
-                  subtitle="Plan with real friends on their own phones"
-                  icon={{ sf: 'person.crop.circle.badge.plus', fallback: UserPlus, color: '#1D64D8' }}
-                  onPress={() => router.push('/sign-up')}
-                />
-              ) : null}
-              {available ? (
-                <Row title="Sign in" icon={{ sf: 'person.crop.circle', fallback: LogIn, color: '#2E9B57' }} onPress={() => router.push('/sign-in')} />
-              ) : null}
-              <Row
-                title="Reset the demo"
-                destructive
-                icon={{ sf: 'arrow.counterclockwise', fallback: RotateCcw, color: '#C0262D' }}
-                accessibilityHint="Erases your changes and starts over"
-                onPress={() =>
-                  Alert.alert('Reset the demo?', 'This erases your trips, ideas, and votes on this phone and brings back the sample trip.', [
-                    { text: 'Cancel', style: 'cancel' },
-                    {
-                      text: 'Reset',
-                      style: 'destructive',
-                      onPress: () => {
-                        dispatch({ type: 'reset' });
-                        router.replace('/onboarding');
-                      },
-                    },
-                  ])
-                }
-              />
-            </Section>
-          </>
-        )}
+        </>
         <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>
           Together We Go · FBLA Mobile App Development 2026–27
         </AppText>

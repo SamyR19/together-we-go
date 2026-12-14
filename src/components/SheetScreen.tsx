@@ -24,12 +24,10 @@ export function SheetScreen({
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ paddingHorizontal: spacing.lg }}>
-        <SheetHeader title={title} subtitle={subtitle} />
-      </View>
       <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
+        contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled">
+        <SheetHeader title={title} subtitle={subtitle} />
         {children}
       </ScrollView>
       {footer ? (

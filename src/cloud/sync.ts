@@ -33,9 +33,6 @@ const DB_UPDATE_KINDS = new Set(['decision', 'backup_swap', 'time_change', 'new_
 export async function pushAction(client: Client, userId: string, action: Action, before: AppState, after: AppState): Promise<void> {
   switch (action.type) {
     case 'hydrate':
-    case 'reset':
-    case 'finishOnboarding':
-    case 'joinTrip': // joining uses joinTripByCode() instead
       return;
 
     case 'createTrip': {

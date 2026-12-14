@@ -305,6 +305,8 @@ As a **member**, I want a recap after the trip so that we can remember it and pl
 ## Epic 10: Demo and Reliability (P0)
 
 ### US-32: Run the demo without internet — P0
+
+> **Dropped (Phase 2):** the team decided the app should always be the real thing, with real accounts and no demo mode. For a bad-Wi-Fi backup, bring a phone hotspot and a screen recording.
 As a **presenter**, I want a demo mode with sample data that works offline so that a bad Wi-Fi connection doesn't ruin our presentation.
 
 **Acceptance criteria**

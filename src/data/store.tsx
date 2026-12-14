@@ -9,52 +9,46 @@ import { supabase } from '@/lib/supabase';
 
 import { useAuth } from './auth';
 import { reducer, type Action } from './reducer';
-import { buildInitialState } from './seed';
 
 /**
  * THE DATA STORE: one place every screen reads trips from.
  *
- * Two modes, same screens:
- * - DEMO (signed out): everything lives on this phone and works offline,
- *   with pretend friends. Saved with AsyncStorage.
- * - ACCOUNT (signed in): changes show up instantly on this phone, then
- *   get saved to Supabase. Other phones in the trip get them live
- *   (Supabase Realtime), and a copy is kept on the phone for slow internet.
+ * Changes show up instantly on this phone, then get saved to Supabase.
+ * Other phones in the trip get them live (Supabase Realtime), and a copy
+ * is kept on the phone so trips still show on slow internet.
+ * Signed out, the store is empty and the app shows Sign in.
  */
-const STORAGE_KEY = 'together-we-go/state/v1';
 const COVERS_KEY = 'together-we-go/covers/v1';
 const cloudKey = (userId: string) => `together-we-go/cloud/v1/${userId}`;
 
 /** Tables that, when someone else changes them, should refresh this phone. */
 const LIVE_TABLES = ['messages', 'votes', 'poll_options', 'saved_places', 'itinerary_items', 'expenses', 'trip_updates', 'polls'] as const;
 
-export type Mode = 'demo' | 'cloud';
-
 type Store = {
   state: AppState;
   dispatch: (action: Action) => void;
   ready: boolean;
-  mode: Mode;
-  /** Account mode only: true while changes are still being saved. */
+  /** True while changes are still being saved. */
   saving: boolean;
-  /** Account mode only: the last problem reaching the database, if any. */
+  /** The last problem reaching the database, if any. */
   syncProblem?: string;
-  /** Download the latest from the database (account mode). */
+  /** Download the latest from the database. */
   refresh: () => Promise<void>;
-  /** Account mode: join with a code. Returns the trip id or an error to show. */
+  /** Join with a code. Returns the trip id or an error to show. */
   joinWithCode: (code: string) => Promise<{ tripId?: string; error?: string }>;
 };
 
 const StoreContext = createContext<Store | null>(null);
 
-/** Picks the right store for whoever is signed in (or the demo). */
+/** Gives each signed-in person their own store. Signed out: an empty one. */
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
   if (loading) return <StoreContext.Provider value={LOADING}>{children}</StoreContext.Provider>;
   const userId = session?.user.id;
-  // A new "key" gives each person (and the demo) a fresh, separate store.
+  if (!userId) return <StoreContext.Provider value={SIGNED_OUT}>{children}</StoreContext.Provider>;
+  // A new "key" gives each person a fresh, separate store.
   return (
-    <ModeStore key={userId ?? 'demo'} userId={userId}>
+    <ModeStore key={userId} userId={userId}>
       {children}
     </ModeStore>
   );
@@ -65,16 +59,16 @@ const LOADING: Store = {
   state: { meId: '', onboarded: false, people: {}, trips: [] },
   dispatch: () => {},
   ready: false,
-  mode: 'demo',
   saving: false,
   refresh: noop,
   joinWithCode: async () => ({ error: 'Still loading. Try again in a second.' }),
 };
+/** Signed out: nothing to show, so the app sends you to Sign in. */
+const SIGNED_OUT: Store = { ...LOADING, ready: true, joinWithCode: async () => ({ error: 'Sign in first.' }) };
 
-function ModeStore({ userId, children }: { userId?: string; children: ReactNode }) {
-  const mode: Mode = userId ? 'cloud' : 'demo';
-  const key = userId ? cloudKey(userId) : STORAGE_KEY;
-  const [state, setState] = useState<AppState>(() => (userId ? { meId: userId, onboarded: true, people: {}, trips: [] } : buildInitialState()));
+function ModeStore({ userId, children }: { userId: string; children: ReactNode }) {
+  const key = cloudKey(userId);
+  const [state, setState] = useState<AppState>(() => ({ meId: userId, onboarded: true, people: {}, trips: [] }));
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [syncProblem, setSyncProblem] = useState<string>();
@@ -93,7 +87,7 @@ function ModeStore({ userId, children }: { userId?: string; children: ReactNode 
   // Download the latest (account mode). Skipped while our own changes are still saving,
   // so a half-saved change never disappears from the screen.
   const refresh = useCallback(async () => {
-    if (!userId || pending.current > 0) return;
+    if (pending.current > 0) return;
     try {
       const fresh = await loadCloudState(supabase, userId, covers.current);
       if (pending.current === 0) commit(fresh);
@@ -122,7 +116,7 @@ function ModeStore({ userId, children }: { userId?: string; children: ReactNode 
       if (cancelled) return;
       loaded.current = true;
       setReady(true);
-      if (userId) void refresh();
+      void refresh();
     })();
     return () => {
       cancelled = true;
@@ -136,7 +130,6 @@ function ModeStore({ userId, children }: { userId?: string; children: ReactNode 
 
   // Live updates: when a friend votes or sends a message, refresh this phone.
   useEffect(() => {
-    if (!userId) return;
     let channel = supabase.channel(`twg-live-${userId}`);
     for (const table of LIVE_TABLES) channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, refreshSoon);
     channel.subscribe();
@@ -155,7 +148,6 @@ function ModeStore({ userId, children }: { userId?: string; children: ReactNode 
       const before = stateRef.current;
       const after = reducer(before, action);
       commit(after);
-      if (!userId) return;
 
       if (action.type === 'createTrip') {
         covers.current = { ...covers.current, [action.id]: action.trip.cover };
@@ -194,8 +186,8 @@ function ModeStore({ userId, children }: { userId?: string; children: ReactNode 
   );
 
   const value = useMemo(
-    () => ({ state, dispatch, ready, mode, saving, syncProblem, refresh, joinWithCode }),
-    [state, dispatch, ready, mode, saving, syncProblem, refresh, joinWithCode],
+    () => ({ state, dispatch, ready, saving, syncProblem, refresh, joinWithCode }),
+    [state, dispatch, ready, saving, syncProblem, refresh, joinWithCode],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
