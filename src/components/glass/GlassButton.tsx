@@ -7,6 +7,8 @@ import { AppText } from '@/components/ui';
 import { useTheme } from '@/theme';
 
 import { Glass } from './Glass';
+import { HAS_LIQUID_GLASS } from './glassSupport';
+import { NativeGlassButton } from './NativeGlassButton';
 
 /** Same blue in light and dark mode, so white text on it always passes contrast (5.9 : 1). */
 export const BRAND_BLUE = '#1D64D8';
@@ -33,6 +35,7 @@ export function GlassButton({
 }) {
   const { colors, radius, spacing } = useTheme();
   const fg = prominent ? '#FFFFFF' : colors.text;
+  if (HAS_LIQUID_GLASS) return <NativeGlassButton label={label} onPress={onPress} prominent={!!prominent} large />;
   return (
     <Glass interactive tint={prominent ? BRAND_BLUE : undefined} style={[{ borderRadius: radius.pill }, style]}>
       <Pressable

@@ -55,12 +55,14 @@ The Supabase database is built and secured (see [Database Guide](../supabase/REA
 
 ## About the design
 
-**Liquid Glass.** On an iPhone with iOS 26 or newer, the app uses Apple's real Liquid Glass:
-- The floating tab bar (a glass pill with Trips, Map, and +, next to a glass avatar bubble for Profile) is built from Expo's `GlassView` and `GlassContainer`, which are the real Apple effect. The two pieces melt together like Apple's own bars.
-- Headers on inner screens are the phone's own, so they are glass too.
-- Other floating controls (map filters, the trip's join code, the chat message bar, profile stat tiles, the "next step" on trip cards, sheet close buttons) also use `GlassView`.
-- Following the Expo docs, glass is never faded with opacity (it stops drawing), and it isn't clipped with `overflow: hidden`.
-- Glass is only used for **controls that float**, not for lists or paragraphs. That is Apple's own rule, and it keeps text easy to read.
+**Liquid Glass.** On an iPhone with iOS 26 or newer, the app uses Apple's real Liquid Glass in three ways:
+1. **The tab bar is the iPhone's own** (`expo-router/native-tabs`, which is Apple's `UITabBar`). It bends the content under it, the selected tab slides between icons, and the bar shrinks when you scroll.
+2. **Buttons are Apple's own glass buttons.** Our `Button` turns into a SwiftUI button with `.buttonStyle(.glassProminent)` (blue) or `.glass` through Expo UI (`@expo/ui/swift-ui`). iOS draws these itself.
+3. **Floating controls use `GlassView`** from `expo-glass-effect`, which wraps Apple's `UIGlassEffect`: map filters, the join code, the chat bar, profile stat tiles, the next step on trip cards, and sheet close buttons. Headers on inner screens are the system's own glass headers.
+
+Following the Expo docs, glass is never faded with opacity (it stops drawing), and it isn't clipped with `overflow: hidden`.
+
+**How to check it's real:** run it in Expo Go on an iPhone with iOS 26+. Scroll the Trips list and watch the tab bar shrink. Press and hold a glass button and it should flex and shine. Screenshots from a web browser can't show glass.
 
 **On other phones** it falls back on its own: older iPhones get a frosted blur, and Android and the web get solid cards with a soft shadow. If someone turns on **Reduce Transparency**, the glass turns solid.
 

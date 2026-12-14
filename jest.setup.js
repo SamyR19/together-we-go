@@ -37,3 +37,7 @@ jest.mock('react-native-reanimated', () => {
     useReducedMotion: () => false,
   };
 });
+
+// Tests check our own fallback components. Apple's glass buttons are drawn
+// by iOS itself and can't be checked in Jest, so pretend glass is off.
+jest.mock('@/components/glass/glassSupport', () => ({ HAS_LIQUID_GLASS: false }));

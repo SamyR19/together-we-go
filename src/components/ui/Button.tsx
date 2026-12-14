@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
+
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import Animated, {
@@ -9,6 +10,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { HAS_LIQUID_GLASS } from '@/components/glass/glassSupport';
+import { NativeGlassButton } from '@/components/glass/NativeGlassButton';
 import { useTheme } from '@/theme';
 
 import { AppText } from './AppText';
@@ -71,6 +74,19 @@ export function Button({
   const fg = gradient ? '#FFFFFF' : palette.fg;
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
+  // iPhone on iOS 26+: use Apple's own Liquid Glass button (drawn by SwiftUI).
+  if (HAS_LIQUID_GLASS && !isDisabled && (variant === 'primary' || variant === 'secondary')) {
+    return (
+      <NativeGlassButton
+        label={label}
+        prominent={variant === 'primary'}
+        fullWidth={fullWidth}
+        large={size === 'lg'}
+        onPress={() => onPress?.({} as never)}
+      />
+    );
+  }
 
   return (
     // The outer Animated.View does the "shrink on press" animation.
