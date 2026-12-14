@@ -4,6 +4,7 @@ import { Alert, AppState as PhoneState } from 'react-native';
 
 import { loadCloudState } from '@/cloud/load';
 import { joinTripByCode, newJoinCode, pushAction } from '@/cloud/sync';
+import { friendlyError } from '@/services/errors';
 import type { AppState, Trip } from '@/domain/types';
 import { supabase } from '@/lib/supabase';
 
@@ -96,7 +97,7 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
       if (pending.current === 0) commit(fresh);
       setSyncProblem(undefined);
     } catch (e) {
-      setSyncProblem(e instanceof Error ? e.message : 'Could not reach the database.');
+      setSyncProblem(friendlyError(e instanceof Error ? e.message : 'Network request failed'));
     }
   }, [userId, commit]);
 

@@ -1,6 +1,7 @@
 import { router, Stack } from 'expo-router';
-import { Globe, Luggage, MapPin, Plus, Ticket } from 'lucide-react-native';
-import { Pressable, ScrollView, View } from 'react-native';
+import { CloudOff, Globe, Luggage, MapPin, Plus, Ticket } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/glass/Glass';
@@ -21,8 +22,14 @@ const HERO = 300;
  * "My Trips" sheet that slides up over it as you scroll.
  */
 export default function TripsHome() {
-  const { state } = useStore();
+  const { state, refresh, syncProblem } = useStore();
   const { colors, spacing, radius } = useTheme();
+  const [pulling, setPulling] = useState(false);
+  const pull = async () => {
+    setPulling(true);
+    await refresh();
+    setPulling(false);
+  };
   const insets = useSafeAreaInsets();
   const ideaCount = state.trips.reduce((n, t) => n + t.places.length, 0);
 
@@ -42,7 +49,10 @@ export default function TripsHome() {
         </SkyBackground>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + HERO, paddingBottom: TAB_BAR_SPACE }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top + HERO, paddingBottom: TAB_BAR_SPACE }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} tintColor="#FFFFFF" accessibilityLabel="Pull to refresh trips" />}>
         <View style={{ backgroundColor: colors.background, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderCurve: 'continuous', minHeight: 600, padding: spacing.lg, paddingTop: spacing.xl, gap: spacing.lg }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <AppText variant="title" accessibilityRole="header">
@@ -58,7 +68,17 @@ export default function TripsHome() {
             </Pressable>
           </View>
 
-          {state.trips.length === 0 ? (
+          {state.trips.length === 0 && syncProblem ? (
+            // Couldn't load: say why and offer a retry, instead of a misleading "No trips yet".
+            <View style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }} accessibilityLiveRegion="polite">
+              <IconTile sf="icloud.slash.fill" lucide={CloudOff} color="#C0262D" size={72} />
+              <AppText variant="heading">Couldn&apos;t load your trips</AppText>
+              <AppText tone="muted" style={{ textAlign: 'center' }}>
+                {syncProblem}
+              </AppText>
+              <Button label="Try again" onPress={pull} loading={pulling} />
+            </View>
+          ) : state.trips.length === 0 ? (
             <View style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl }}>
               <IconTile sf="suitcase.fill" lucide={Luggage} color="#1D64D8" size={72} />
               <AppText variant="heading">No trips yet</AppText>

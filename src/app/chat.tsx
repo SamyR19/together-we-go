@@ -81,6 +81,14 @@ export default function Chat() {
         keyboardDismissMode="interactive"
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: 110 + insets.bottom, gap: spacing.md }}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+        ListEmptyComponent={
+          <View style={{ alignItems: 'center', gap: spacing.sm, paddingTop: 120, paddingHorizontal: spacing.xl }}>
+            <AppText variant="heading">No messages yet</AppText>
+            <AppText tone="muted" style={{ textAlign: 'center' }}>
+              Say hi to the group. Long-press any message to link it to an idea or a plan.
+            </AppText>
+          </View>
+        }
         ListHeaderComponent={
           pinned.length > 0 ? (
             <View style={{ gap: spacing.xs, marginBottom: spacing.sm }}>

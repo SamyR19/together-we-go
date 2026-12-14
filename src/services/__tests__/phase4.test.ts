@@ -2,7 +2,7 @@ import { reducer } from '@/data/reducer';
 import { buildDemoTrip, buildInitialState } from '@/data/seed';
 
 import { canPin, messageLink, messagesAbout, pinnedMessages } from '../chatLinks';
-import { friendlyError, isNetworkError } from '../errors';
+import { friendlyError, isNetworkError, isOffline } from '../errors';
 import { inviteMessage } from '../invite';
 
 describe('US-30: link chat messages and pin them', () => {
@@ -67,5 +67,14 @@ describe('Friendly error messages', () => {
   it('keeps messages it does not know', () => {
     expect(friendlyError('Something odd')).toBe('Something odd');
     expect(isNetworkError('Something odd')).toBe(false);
+  });
+});
+
+describe('Offline banner', () => {
+  it('shows only when the phone is sure it is offline', () => {
+    expect(isOffline({ isConnected: false })).toBe(true);
+    expect(isOffline({ isConnected: true, isInternetReachable: false })).toBe(true);
+    expect(isOffline({ isConnected: true, isInternetReachable: true })).toBe(false);
+    expect(isOffline({ isConnected: null, isInternetReachable: null })).toBe(false);
   });
 });

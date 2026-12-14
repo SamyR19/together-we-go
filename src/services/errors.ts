@@ -20,3 +20,8 @@ export function friendlyError(message: string): string {
 export function isNetworkError(message: string): boolean {
   return friendlyError(message).startsWith("Can't reach the internet");
 }
+
+/** Offline only when the phone says so for sure (unknown counts as online). */
+export function isOffline(net: { isConnected?: boolean | null; isInternetReachable?: boolean | null }): boolean {
+  return net.isConnected === false || net.isInternetReachable === false;
+}

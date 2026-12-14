@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { ShareIntentHandler } from '@/components/ShareIntentHandler';
 import { AuthProvider } from '@/data/auth';
 import { StoreProvider } from '@/data/store';
@@ -50,6 +51,7 @@ export default function RootLayout() {
             <AuthProvider>
               <StoreProvider>
                 <RootStack />
+                <OfflineBanner />
                 <ShareIntentHandler />
               </StoreProvider>
             </AuthProvider>
