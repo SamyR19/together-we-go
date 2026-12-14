@@ -145,8 +145,10 @@ As a **member**, I want the app to warn me if a place is already saved so that o
 As a **member**, I want to import a screenshot and have the app guess the place so that I save time.
 
 **Acceptance criteria**
-- [ ] The app shows its guess and I must confirm it.
-- [ ] If it can't guess, I can type the name myself.
+- [x] The app shows its guess and I must confirm it.
+- [x] If it can't guess, I can type the name myself.
+
+*Built in Phase 4 with expo-text-extractor (MIT), which uses Apple's on-device Vision text reader. The photo never leaves the phone. It needs the real app build; in Expo Go the button is hidden.*
 
 ---
 
@@ -242,6 +244,8 @@ As a **member**, I want to share my location only for a short time so that frien
 - [ ] I choose 15 minutes, 1 hour, or until I stop.
 - [ ] A clear banner shows while sharing, with a one-tap "Stop."
 - [ ] I can send "On my way" instead, without sharing location.
+
+*Not built, on purpose.* Live location is a real privacy risk for teens (it shows exactly where someone is), it needs background location permission that Apple reviews closely, and it adds little for a group that is already together on the trip. Friends can still type "On my way" in the chat. We'd only add it with parent-approved settings and a time limit.
 
 ---
 

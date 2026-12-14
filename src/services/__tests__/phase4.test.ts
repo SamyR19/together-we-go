@@ -4,6 +4,7 @@ import { buildDemoTrip, buildInitialState } from '@/data/seed';
 import { canPin, messageLink, messagesAbout, pinnedMessages } from '../chatLinks';
 import { friendlyError, isNetworkError, isOffline } from '../errors';
 import { inviteMessage } from '../invite';
+import { guessFromScreenshot } from '../screenshotText';
 
 describe('US-30: link chat messages and pin them', () => {
   const state = buildInitialState();
@@ -76,5 +77,28 @@ describe('Offline banner', () => {
     expect(isOffline({ isConnected: true, isInternetReachable: false })).toBe(true);
     expect(isOffline({ isConnected: true, isInternetReachable: true })).toBe(false);
     expect(isOffline({ isConnected: null, isInternetReachable: null })).toBe(false);
+  });
+});
+
+describe('US-14: guess a place from a screenshot', () => {
+  it('skips app clutter and finds the place name, link, and address', () => {
+    const lines = [
+      '9:41',
+      '@chicagofoodie',
+      'Follow',
+      'best deep dish in the city honestly you have to try it before you leave!!',
+      "📍 Lou Malnati's Pizzeria",
+      '439 N Wells St',
+      '12.4K',
+      'Liked by sam and others',
+      'loumalnatis.com',
+    ];
+    const g = guessFromScreenshot(lines);
+    expect(g.names[0]).toBe("Lou Malnati's Pizzeria");
+    expect(g.address).toBe('439 N Wells St');
+    expect(g.url).toBe('https://loumalnatis.com');
+  });
+  it('returns no guesses when there is nothing useful', () => {
+    expect(guessFromScreenshot(['9:41', 'Like', '1,204', '@someone']).names).toEqual([]);
   });
 });

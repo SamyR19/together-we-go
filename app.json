@@ -52,6 +52,14 @@
             "text/*"
           ]
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Together We Go reads a place name from a screenshot you pick. The photo stays on your phone.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

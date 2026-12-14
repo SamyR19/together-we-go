@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ClipboardPaste } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { ClipboardPaste, ImageIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
@@ -13,6 +14,8 @@ import { useTrip, useStore } from '@/data/store';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { PlaceCategory, SourceType } from '@/domain/types';
 import { findDuplicate, guessCategory, parseSharedLink } from '@/services/importLink';
+import { guessFromScreenshot } from '@/services/screenshotText';
+import { canReadScreenshots, textFromImage } from '@/services/textFromImage';
 import { parseMoney, validatePlaceName } from '@/services/validation';
 import { useTheme } from '@/theme';
 
@@ -45,6 +48,8 @@ export default function AddIdea() {
   const [tags, setTags] = useState('');
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [guesses, setGuesses] = useState<string[] | null>(null);
 
   const readLink = (text: string) => {
     if (!text.trim()) {
@@ -65,6 +70,28 @@ export default function AddIdea() {
       setName(out.suggestedName);
       setCategory(guessCategory(out.suggestedName));
     }
+  };
+
+  // US-14: pick a screenshot, read its words on the phone, and offer name guesses.
+  const fromScreenshot = async () => {
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    if (picked.canceled || !picked.assets[0]) return;
+    setReading(true);
+    try {
+      const lines = await textFromImage(picked.assets[0].uri);
+      const guess = guessFromScreenshot(lines ?? []);
+      setGuesses(guess.names);
+      if (guess.url && !source) readLink(guess.url);
+      if (guess.address && !notes) setNotes(guess.address);
+    } catch {
+      setGuesses([]);
+    } finally {
+      setReading(false);
+    }
+  };
+  const pickGuess = (g: string) => {
+    setName(g);
+    setCategory(guessCategory(g));
   };
 
   if (!trip) return <Missing />;
@@ -138,6 +165,34 @@ export default function AddIdea() {
             readLink(text);
           }}
         />
+        {canReadScreenshots() ? (
+          <Button
+            label={reading ? 'Reading screenshot…' : 'Add from screenshot'}
+            variant="secondary"
+            loading={reading}
+            icon={<ImageIcon size={18} color={colors.text} />}
+            accessibilityHint="Pick a screenshot. We read the words on your phone and suggest a name."
+            onPress={fromScreenshot}
+          />
+        ) : null}
+        {guesses ? (
+          <View style={{ gap: spacing.sm }} accessibilityLiveRegion="polite">
+            {guesses.length > 0 ? (
+              <>
+                <AppText variant="label">Is it one of these? Tap to use it, then check it.</AppText>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                  {guesses.map((g) => (
+                    <Chip key={g} label={g} selected={name === g} onPress={() => pickGuess(g)} />
+                  ))}
+                </View>
+              </>
+            ) : (
+              <AppText variant="small" tone="muted">
+                We couldn&apos;t find a place name in that screenshot. Type it below.
+              </AppText>
+            )}
+          </View>
+        ) : null}
         {source ? (
           <View style={{ gap: spacing.xs }}>
             <StatusBadge status="confirmed" label={`Link from ${source.label} saved`} />
