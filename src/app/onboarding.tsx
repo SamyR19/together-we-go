@@ -1,32 +1,63 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
+import Animated, { SlideInRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Glass } from '@/components/glass/Glass';
-import { GlassButton } from '@/components/glass/GlassButton';
-import { AppText } from '@/components/ui';
+import { AppText, Button } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { maxFontScale, useTheme } from '@/theme';
 
-/** Little "previews" of the app that float on glass. Decoration only. */
-const PREVIEWS = [
-  { emoji: '🍕', title: "Lou Malnati's", detail: '4 yes · fits everyone', offset: -28 },
-  { emoji: '📅', title: 'Sat 11 AM – 6 PM', detail: 'Everyone is free', offset: 34 },
-  { emoji: '💸', title: "You're owed $45", detail: '1 payment to settle', offset: -10 },
+type Card = { emoji: string; title: string; detail: string; x: number; tilt: string };
+
+const SLIDES: { before: string; highlight: string; after: string; body: string; cards: Card[] }[] = [
+  {
+    before: 'Every idea in',
+    highlight: 'one place',
+    after: '',
+    body: 'Paste a TikTok, Instagram, or Maps link. No more lost ideas in the group chat.',
+    cards: [
+      { emoji: '🎥', title: 'From TikTok', detail: 'River kayak tour', x: -40, tilt: '-4deg' },
+      { emoji: '📍', title: 'From Maps', detail: 'Art Institute', x: 36, tilt: '3deg' },
+      { emoji: '📸', title: 'From Instagram', detail: "Lou Malnati's", x: -18, tilt: '-2deg' },
+    ],
+  },
+  {
+    before: 'Decide',
+    highlight: 'fairly',
+    after: 'as a group',
+    body: 'Everyone votes. The app shows what fits everyone’s time and budget, and why.',
+    cards: [
+      { emoji: '🍕', title: "Lou Malnati's", detail: '96 / 100 · fits everyone', x: -30, tilt: '-3deg' },
+      { emoji: '📅', title: 'Sat 11 AM – 6 PM', detail: 'Everyone is free', x: 34, tilt: '2deg' },
+      { emoji: '🔒', title: 'Budgets stay private', detail: 'Only totals are shared', x: -8, tilt: '-1deg' },
+    ],
+  },
+  {
+    before: 'A plan with',
+    highlight: 'backups',
+    after: '',
+    body: 'Rain? Swap in the backup with one tap. Split costs evenly and settle up fast.',
+    cards: [
+      { emoji: '🌧️', title: 'Rain at noon', detail: 'Swap in: Art Institute', x: -36, tilt: '-3deg' },
+      { emoji: '💸', title: "You're owed $45", detail: '1 payment to settle', x: 30, tilt: '3deg' },
+      { emoji: '✅', title: 'Plan confirmed', detail: '5 of 5 going', x: -12, tilt: '-1deg' },
+    ],
+  },
 ];
 
-/** WELCOME: one screen. Say what the app does, then ask for a first name. */
+/** WELCOME: 3 quick slides, then your first name. Big headline, big Continue button. */
 export default function Welcome() {
   const { dispatch } = useStore();
   const { colors, spacing, radius, typography } = useTheme();
   const reduceMotion = useReducedMotion();
+  const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [error, setError] = useState<string>();
+  const onName = step === SLIDES.length;
 
-  const start = () => {
+  const next = () => {
+    if (!onName) return setStep(step + 1);
     const trimmed = name.trim();
     if (trimmed.length === 0) return setError('Add your first name so friends know who you are.');
     if (trimmed.length > 30) return setError('Keep it under 30 characters.');
@@ -34,73 +65,118 @@ export default function Welcome() {
     router.replace('/');
   };
 
+  // Slides move in sideways (never fade), so any glass on them keeps drawing.
+  const entering = reduceMotion ? undefined : SlideInRight.springify().damping(20);
+  const slide = SLIDES[step];
+
   return (
-    <View style={{ flex: 1 }}>
-      <LinearGradient colors={['#6FB6FF', '#2C74DC', '#1648A8']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
-      <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, padding: spacing.xl, gap: spacing.xl }}>
-          <View style={{ flex: 1, justifyContent: 'center', gap: spacing.md }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {PREVIEWS.map((p, i) => (
-              <Animated.View key={p.title} entering={reduceMotion ? undefined : FadeInDown.delay(150 + i * 120).springify().damping(18)} style={{ alignSelf: 'center', transform: [{ translateX: p.offset }] }}>
-                <Glass style={{ borderRadius: radius.lg, borderCurve: 'continuous' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minWidth: 240 }}>
-                    <AppText style={{ fontSize: 28, lineHeight: 34 }}>{p.emoji}</AppText>
-                    <View>
-                      <AppText variant="bodyStrong">{p.title}</AppText>
-                      <AppText variant="small" tone="muted">
-                        {p.detail}
-                      </AppText>
-                    </View>
-                  </View>
-                </Glass>
-              </Animated.View>
-            ))}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, padding: spacing.xl, gap: spacing.lg }}>
+        <View style={{ alignItems: 'center' }}>
+          <View style={{ backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: 6 }}>
+            <AppText variant="label">Together We Go</AppText>
           </View>
+        </View>
 
-          <View style={{ gap: spacing.sm }}>
-            <AppText variant="display" style={{ color: '#FFFFFF', fontSize: 40, lineHeight: 46 }}>
-              Plan trips together.
+        {onName ? (
+          <Animated.View key="name" entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
+            <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 42 }}>
+              What should friends call you?
             </AppText>
-            <AppText style={{ color: '#FFFFFF' }}>
-              Every idea in one place. Votes that are fair. A plan with backups. Costs split evenly.
-            </AppText>
-          </View>
-
-          <View style={{ gap: spacing.md }}>
-            <Glass style={{ borderRadius: radius.pill }}>
-              <TextInput
-                accessibilityLabel="Your first name"
-                accessibilityHint={error}
-                placeholder="Your first name"
-                placeholderTextColor={colors.textMuted}
-                value={name}
-                onChangeText={(t) => {
-                  setName(t);
-                  setError(undefined);
-                }}
-                autoComplete="given-name"
-                textContentType="givenName"
-                returnKeyType="go"
-                onSubmitEditing={start}
-                maxLength={40}
-                maxFontSizeMultiplier={maxFontScale}
-                style={[typography.body, { minHeight: 54, paddingHorizontal: spacing.xl, color: colors.text }]}
-              />
-            </Glass>
+            <TextInput
+              accessibilityLabel="Your first name"
+              accessibilityHint={error}
+              placeholder="First name"
+              placeholderTextColor={colors.textMuted}
+              value={name}
+              onChangeText={(t) => {
+                setName(t);
+                setError(undefined);
+              }}
+              autoFocus
+              autoComplete="given-name"
+              textContentType="givenName"
+              returnKeyType="go"
+              onSubmitEditing={next}
+              maxLength={40}
+              maxFontSizeMultiplier={maxFontScale}
+              style={[typography.heading, { textAlign: 'center', minHeight: 60, borderRadius: radius.lg, backgroundColor: colors.background, color: colors.text, paddingHorizontal: spacing.lg }]}
+            />
             {error ? (
-              <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md }} accessibilityLiveRegion="polite" accessibilityRole="alert">
-                <AppText variant="small" tone="danger">
-                  {error}
-                </AppText>
-              </View>
+              <AppText tone="danger" style={{ textAlign: 'center' }} accessibilityLiveRegion="polite" accessibilityRole="alert">
+                {error}
+              </AppText>
             ) : null}
-            <GlassButton label="Get started" prominent onPress={start} />
-            <AppText variant="caption" style={{ color: '#FFFFFF', textAlign: 'center', opacity: 0.95 }}>
+            <AppText variant="small" tone="muted" style={{ textAlign: 'center' }}>
               Demo mode: everything stays on this phone.
             </AppText>
+          </Animated.View>
+        ) : (
+          <Animated.View key={step} entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.xl }}>
+            <View style={{ gap: spacing.md, paddingVertical: spacing.lg }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {slide.cards.map((c) => (
+                <View
+                  key={c.title}
+                  style={{
+                    alignSelf: 'center',
+                    transform: [{ translateX: c.x }, { rotate: c.tilt }],
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: spacing.md,
+                    backgroundColor: colors.surface,
+                    borderRadius: radius.lg,
+                    borderCurve: 'continuous',
+                    paddingVertical: spacing.md,
+                    paddingHorizontal: spacing.lg,
+                    minWidth: 236,
+                    shadowColor: '#0B2A52',
+                    shadowOpacity: 0.14,
+                    shadowRadius: 18,
+                    shadowOffset: { width: 0, height: 8 },
+                    elevation: 6,
+                  }}>
+                  <AppText style={{ fontSize: 28, lineHeight: 34 }}>{c.emoji}</AppText>
+                  <View>
+                    <AppText variant="bodyStrong">{c.title}</AppText>
+                    <AppText variant="small" tone="muted">
+                      {c.detail}
+                    </AppText>
+                  </View>
+                </View>
+              ))}
+            </View>
+            <View style={{ alignItems: 'center', gap: spacing.md }}>
+              <View accessible accessibilityRole="header" accessibilityLabel={`${slide.before} ${slide.highlight} ${slide.after}`.trim()} style={{ alignItems: 'center', gap: 6 }}>
+                <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 44 }}>
+                  {slide.before}
+                </AppText>
+                <View style={{ backgroundColor: '#1E8E4E', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 2, transform: [{ rotate: '-1.5deg' }] }}>
+                  <AppText variant="display" style={{ fontSize: 36, lineHeight: 46, color: '#FFFFFF' }}>
+                    {slide.highlight}
+                  </AppText>
+                </View>
+                {slide.after ? (
+                  <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 44 }}>
+                    {slide.after}
+                  </AppText>
+                ) : null}
+              </View>
+              <AppText tone="muted" style={{ textAlign: 'center' }}>
+                {slide.body}
+              </AppText>
+            </View>
+          </Animated.View>
+        )}
+
+        <View style={{ gap: spacing.lg }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }} accessible accessibilityLabel={`Step ${step + 1} of ${SLIDES.length + 1}`}>
+            {[...SLIDES, null].map((_, i) => (
+              <View key={i} style={{ width: i === step ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: i === step ? '#1D64D8' : colors.border }} />
+            ))}
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </View>
+          <Button label={onName ? 'Get started' : 'Continue'} size="lg" fullWidth onPress={next} />
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

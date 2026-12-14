@@ -41,8 +41,8 @@ The Supabase database is built and secured (see [Database Guide](../supabase/REA
 
 | Screen | What you can do |
 |---|---|
-| Welcome | One screen: what the app does, then your first name |
-| Trips (home) | Big colorful card for each trip, with its next step on glass. + makes a trip; the ticket button joins one. |
+| Welcome | 3 short slides with a big headline and a big blue Continue button, then your first name |
+| Trips (home) | A sky at the top, then a white "My Trips" sheet with a big card per trip (its next step is on glass). Join with a code or add a trip. |
 | Trip page | Colorful header with the join code (tap to copy) on glass, the one next step, and a list of every tool |
 | Group Fit | Pick when you're free, your daily budget, pace, interests, and hard "no's." Only you see your answers. The group sees a summary with no names. Budget stays hidden until 3 people answer. |
 | Add an idea | Paste a TikTok, Instagram, YouTube, or Google Maps link. The app keeps the link and guesses the name and type. |
@@ -50,14 +50,16 @@ The Supabase database is built and secured (see [Database Guide](../supabase/REA
 | Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. |
 | Wallet | Add costs, split evenly or by custom amounts, and see the fewest payments needed to settle up. |
 | Chat | Group messages. A message can link to an idea. |
-| Map | The whole screen is the map. Filters float on glass at the top; the picked place floats at the bottom. The list button opens the same ideas as a list. |
-| Profile | Your numbers and "Reset the demo." |
+| Map | The whole screen is the map, with round pins and names. A glass filter button opens a glass filter panel with counts. Tap a pin to see it on glass at the bottom. |
+| Profile | Your avatar on a sky, your numbers on glass tiles, and "Reset the demo." |
 
 ## About the design
 
 **Liquid Glass.** On an iPhone with iOS 26 or newer, the app uses Apple's real Liquid Glass:
-- The tab bar and the headers are the phone's own, so they are glass and the tab bar shrinks when you scroll.
-- Floating controls (map filters, the trip's join code, the chat message bar, the "next step" on trip cards) use Expo's `GlassView`, which is the real Apple effect.
+- The floating tab bar (a glass pill with Trips, Map, and +, next to a glass avatar bubble for Profile) is built from Expo's `GlassView` and `GlassContainer`, which are the real Apple effect. The two pieces melt together like Apple's own bars.
+- Headers on inner screens are the phone's own, so they are glass too.
+- Other floating controls (map filters, the trip's join code, the chat message bar, profile stat tiles, the "next step" on trip cards, sheet close buttons) also use `GlassView`.
+- Following the Expo docs, glass is never faded with opacity (it stops drawing), and it isn't clipped with `overflow: hidden`.
 - Glass is only used for **controls that float**, not for lists or paragraphs. That is Apple's own rule, and it keeps text easy to read.
 
 **On other phones** it falls back on its own: older iPhones get a frosted blur, and Android and the web get solid cards with a soft shadow. If someone turns on **Reduce Transparency**, the glass turns solid.

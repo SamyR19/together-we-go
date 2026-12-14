@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { Glass } from '@/components/glass/Glass';
+import { Icon } from '@/components/Icon';
 import { AppText, IconButton } from '@/components/ui';
 import { useTheme } from '@/theme';
 
@@ -25,9 +27,9 @@ export function SheetHeader({ title, subtitle }: { title: string; subtitle?: str
         accessibilityLabel="Close"
         onPress={() => router.back()}
         icon={
-          <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
-            <X size={22} color={colors.text} />
-          </View>
+          <Glass interactive style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon sf="xmark" fallback={X} size={18} color={colors.text} />
+          </Glass>
         }
       />
     </View>

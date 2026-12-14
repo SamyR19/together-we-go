@@ -8,7 +8,7 @@ export default function TripsStack() {
   const { colors } = useTheme();
   return (
     <Stack screenOptions={stackOptions(colors)}>
-      <Stack.Screen name="index" options={{ ...stackOptions(colors, { largeTitle: true }), title: 'Trips' }} />
+      <Stack.Screen name="index" options={{ headerShown: false, title: 'Trips' }} />
       <Stack.Screen name="trip/[id]/index" options={{ title: '' }} />
       <Stack.Screen name="trip/[id]/group-fit" options={{ title: 'Group Fit' }} />
       <Stack.Screen name="trip/[id]/ideas" options={{ ...stackOptions(colors, { largeTitle: true }), title: 'Ideas' }} />

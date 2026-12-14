@@ -27,7 +27,10 @@ export type GlassProps = {
  * - Android and web: a solid card with a soft shadow.
  * - "Reduce Transparency" on: always solid, so text stays easy to read.
  *
- * Rule from Apple: glass is for CONTROLS that float (buttons, bars, chips),
+ * Rules from Apple and the Expo docs:
+ * - Never fade glass (or anything around it) with opacity below 1. The glass
+ *   stops drawing. Slide or scale it instead.
+ * - Glass is for CONTROLS that float (buttons, bars, chips),
  * not for content like lists or paragraphs.
  */
 export function Glass({ children, style, interactive, tint, variant = 'regular' }: GlassProps) {
@@ -36,8 +39,9 @@ export function Glass({ children, style, interactive, tint, variant = 'regular' 
 
   if (HAS_LIQUID_GLASS && !solid) {
     return (
+      // No overflow: 'hidden' here: clipping cuts off the glass edge highlights.
       <GlassView
-        style={[styles.clip, style]}
+        style={style}
         glassEffectStyle={variant}
         isInteractive={interactive}
         tintColor={tint}

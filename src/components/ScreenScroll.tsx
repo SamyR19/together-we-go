@@ -15,7 +15,7 @@ export function ScreenScroll({ children, ...rest }: ScrollViewProps & { children
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="interactive"
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxxl * 2, gap: spacing.xl }}
+      contentContainerStyle={{ padding: spacing.lg, paddingBottom: 140, gap: spacing.xl }}
       {...rest}>
       {children}
     </ScrollView>

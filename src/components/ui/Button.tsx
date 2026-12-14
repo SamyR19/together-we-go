@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import Animated, {
@@ -65,6 +66,10 @@ export function Button({
     danger: { bg: colors.danger, fg: colors.onDanger, border: colors.danger },
   }[variant];
 
+  // The big main button is a blue gradient pill (white text, 19 pt bold = "large text", passes 3 : 1).
+  const gradient = variant === 'primary' && size === 'lg';
+  const fg = gradient ? '#FFFFFF' : palette.fg;
+
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
@@ -95,15 +100,17 @@ export function Button({
           minWidth: minTapTarget,
           borderRadius: radius.pill,
           paddingHorizontal: size === 'lg' ? spacing.xl : spacing.lg,
-          backgroundColor:
-            pressed && variant === 'primary' ? colors.primaryPressed : palette.bg,
-          borderColor: palette.border,
+          backgroundColor: gradient ? 'transparent' : pressed && variant === 'primary' ? colors.primaryPressed : palette.bg,
+          borderColor: gradient ? 'transparent' : palette.border,
+          borderWidth: gradient ? 0 : 1.5,
+          overflow: 'hidden',
           opacity: isDisabled ? 0.5 : pressed && variant !== 'primary' ? 0.75 : 1,
         },
       ]}
       {...rest}>
+      {gradient ? <LinearGradient colors={['#5AA4FF', '#1D64D8']} style={StyleSheet.absoluteFill} /> : null}
       {loading ? (
-        <ActivityIndicator color={palette.fg} accessibilityElementsHidden />
+        <ActivityIndicator color={fg} accessibilityElementsHidden />
       ) : (
         <View style={[styles.row, { gap: spacing.sm }]}>
           {icon ? (
@@ -111,7 +118,7 @@ export function Button({
               {icon}
             </View>
           ) : null}
-          <AppText variant={size === 'lg' ? 'bodyStrong' : 'label'} style={{ color: palette.fg }}>
+          <AppText variant={size === 'lg' ? 'bodyStrong' : 'label'} style={[{ color: fg }, gradient && { fontSize: 19, fontWeight: '700' }]}>
             {label}
           </AppText>
         </View>

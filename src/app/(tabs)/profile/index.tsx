@@ -1,51 +1,81 @@
 import { router } from 'expo-router';
-import { Lightbulb, RotateCcw, ThumbsUp, Luggage } from 'lucide-react-native';
-import { View } from 'react-native';
+import { RotateCcw } from 'lucide-react-native';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
+import { Glass } from '@/components/glass/Glass';
+import { TAB_BAR_SPACE } from '@/components/glass/GlassTabBar';
 import { Row } from '@/components/list/Row';
 import { Section } from '@/components/list/Section';
-import { ScreenScroll } from '@/components/ScreenScroll';
-import { AppText } from '@/components/ui';
+import { SkyBackground } from '@/components/SkyBackground';
+import { AppText, Card } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { useTheme } from '@/theme';
 
-/** PROFILE: you, your numbers, and demo tools. */
+/** PROFILE: you on a sky, your numbers on glass tiles, then demo tools. */
 export default function Profile() {
   const { state, dispatch } = useStore();
-  const { spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
+  const insets = useSafeAreaInsets();
   const me = state.people[state.meId];
   const ideas = state.trips.reduce((n, t) => n + t.places.filter((p) => p.submittedBy === state.meId).length, 0);
   const votes = state.trips.reduce((n, t) => n + t.votes.filter((v) => v.userId === state.meId).length, 0);
+  const stats = [
+    { value: state.trips.length, label: 'Trips' },
+    { value: ideas, label: 'Ideas' },
+    { value: votes, label: 'Votes' },
+  ];
 
   return (
-    <ScreenScroll>
-      <View style={{ alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md }}>
-        {me ? <Avatar person={me} size={88} /> : null}
-        <AppText variant="title">{me?.name ?? 'You'}</AppText>
-        <AppText tone="muted">Demo mode · saved on this phone</AppText>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+        <SkyBackground height={420 + insets.top} />
       </View>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + spacing.lg, paddingHorizontal: spacing.lg, paddingBottom: TAB_BAR_SPACE, gap: spacing.xl }}>
+        <View style={{ alignItems: 'center', gap: spacing.md }}>
+          <AppText variant="title" style={{ color: "#FFFFFF" }} accessibilityRole="header">
+            {me?.name ?? 'You'}
+          </AppText>
+          <View style={{ borderRadius: 60, borderWidth: 4, borderColor: '#FFFFFF', padding: 2 }}>{me ? <Avatar person={me} size={104} /> : null}</View>
+        </View>
 
-      <Section title="Your numbers">
-        <Row title="Trips" value={String(state.trips.length)} icon={{ sf: 'suitcase.fill', fallback: Luggage, color: '#1D64D8' }} />
-        <Row title="Ideas you added" value={String(ideas)} icon={{ sf: 'lightbulb.fill', fallback: Lightbulb, color: '#D9770B' }} />
-        <Row title="Votes" value={String(votes)} icon={{ sf: 'hand.thumbsup.fill', fallback: ThumbsUp, color: '#1E8E4E' }} />
-      </Section>
+        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+          {stats.map((s) => (
+            <Glass key={s.label} style={{ flex: 1, borderRadius: radius.lg }}>
+              <View accessible accessibilityLabel={`${s.value} ${s.label}`} style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
+                <AppText variant="title">{s.value}</AppText>
+                <AppText variant="small" tone="muted">
+                  {s.label}
+                </AppText>
+              </View>
+            </Glass>
+          ))}
+        </View>
 
-      <Section
-        title="Demo"
-        footer="Right now the app runs without an account. The other people in the sample trip are pretend friends, so one person can try every feature.">
-        <Row
-          title="Reset the demo"
-          destructive
-          icon={{ sf: 'arrow.counterclockwise', fallback: RotateCcw, color: '#C0262D' }}
-          accessibilityHint="Erases your changes and starts over"
-          onPress={() => {
-            dispatch({ type: 'reset' });
-            router.replace('/onboarding');
-          }}
-        />
-      </Section>
-    </ScreenScroll>
+        <Card style={{ gap: spacing.sm, padding: spacing.xl }}>
+          <AppText variant="heading">Demo mode</AppText>
+          <AppText tone="muted">
+            Everything is saved on this phone. The friends in the sample trip are pretend, so one person can try every feature.
+          </AppText>
+        </Card>
+
+        <Section>
+          <Row
+            title="Reset the demo"
+            destructive
+            icon={{ sf: 'arrow.counterclockwise', fallback: RotateCcw, color: '#C0262D' }}
+            accessibilityHint="Erases your changes and starts over"
+            onPress={() => {
+              dispatch({ type: 'reset' });
+              router.replace('/onboarding');
+            }}
+          />
+        </Section>
+        <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+          Together We Go · FBLA Mobile App Development 2026–27
+        </AppText>
+      </ScrollView>
+    </View>
   );
 }
