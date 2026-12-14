@@ -37,8 +37,6 @@ export function SheetScreen({
           style={{
             padding: spacing.lg,
             paddingBottom: Math.max(insets.bottom, spacing.lg),
-            borderTopWidth: 1,
-            borderTopColor: colors.border,
             backgroundColor: colors.background,
           }}>
           {footer}

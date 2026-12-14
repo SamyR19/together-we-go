@@ -24,9 +24,8 @@ export function Card({ children, onPress, accessibilityLabel, accessibilityHint,
   const { colors, radius, spacing } = useTheme();
   const base: ViewStyle = {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl - 4,
+    borderCurve: 'continuous',
     padding: spacing.lg,
     gap: spacing.sm,
   };

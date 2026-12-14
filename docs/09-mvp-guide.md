@@ -1,6 +1,6 @@
 # MVP Guide: What Works Today and How to Try It
 
-> **Update (Dec 13, 2026):** All screens were removed so we can redesign them from scratch. The logic (`src/services`), demo data (`src/data`), and components are still here. This guide describes the first version; the old screens are saved in git history (commit `9919e8a`).
+> **Update (Dec 14, 2026):** The screens were rebuilt from scratch with Apple's Liquid Glass look. See "About the design" below.
 
 This is the first working version of Together We Go. It runs on your phone in **Expo Go**, with no account and no internet needed.
 
@@ -41,28 +41,36 @@ The Supabase database is built and secured (see [Database Guide](../supabase/REA
 
 | Screen | What you can do |
 |---|---|
-| Welcome | 3 short slides, then type your first name |
-| Trips (home) | See your trips, make a new one, or join with a code |
-| Trip page | Shows your "next step," the group, the join code, and links to every tool |
+| Welcome | One screen: what the app does, then your first name |
+| Trips (home) | Big colorful card for each trip, with its next step on glass. + makes a trip; the ticket button joins one. |
+| Trip page | Colorful header with the join code (tap to copy) on glass, the one next step, and a list of every tool |
 | Group Fit | Pick when you're free, your daily budget, pace, interests, and hard "no's." Only you see your answers. The group sees a summary with no names. Budget stays hidden until 3 people answer. |
-| Ideas Inbox | Every idea in one list. Filter by type. Vote Yes, Maybe, or Pass. |
 | Add an idea | Paste a TikTok, Instagram, YouTube, or Google Maps link. The app keeps the link and guesses the name and type. |
-| Decision Room | Ranks ideas out of 100 using schedule (35%), budget (25%), votes (20%), time needed (10%), and interests (10%). Says *why* each idea ranked high. Ideas that hit someone's hard "no" or go over budget are set aside, not hidden. |
+| Ideas | Every idea in one ranked list, and you vote right on the card. Ranks ideas out of 100 using schedule (35%), budget (25%), votes (20%), time needed (10%), and interests (10%). Says *why* each idea ranked high. Ideas that hit someone's hard "no" or go over budget are set aside, not hidden. |
 | Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. |
 | Wallet | Add costs, split evenly or by custom amounts, and see the fewest payments needed to settle up. |
 | Chat | Group messages. A message can link to an idea. |
-| Map | Every idea as a pin, with type filters. A list under the map shows the same info for screen readers. |
-| Profile | Your stats, demo-mode info, the design system page, and "Reset the demo." |
+| Map | The whole screen is the map. Filters float on glass at the top; the picked place floats at the bottom. The list button opens the same ideas as a list. |
+| Profile | Your numbers and "Reset the demo." |
 
 ## About the design
 
-We studied screenshots of other travel apps (sky-blue backgrounds, white cards sliding up over a big picture, rounded pill buttons, a floating tab bar). We borrowed those **patterns** but made our own screens, colors, and art. FBLA judges look for original work, so we do not copy any other app's logo, art, or exact layout.
+**Liquid Glass.** On an iPhone with iOS 26 or newer, the app uses Apple's real Liquid Glass:
+- The tab bar and the headers are the phone's own, so they are glass and the tab bar shrinks when you scroll.
+- Floating controls (map filters, the trip's join code, the chat message bar, the "next step" on trip cards) use Expo's `GlassView`, which is the real Apple effect.
+- Glass is only used for **controls that float**, not for lists or paragraphs. That is Apple's own rule, and it keeps text easy to read.
+
+**On other phones** it falls back on its own: older iPhones get a frosted blur, and Android and the web get solid cards with a soft shadow. If someone turns on **Reduce Transparency**, the glass turns solid.
+
+**Icons** are Apple's SF Symbols on iPhone and matching Lucide icons on Android.
+
+We studied other travel apps for patterns, but the screens, colors, and art are our own. FBLA judges look for original work.
 
 ## Known limits (honest list)
 
 - No real accounts or syncing yet. Two phones cannot see the same trip.
 - The share sheet ("Share to Together We Go" from TikTok) needs a development build, not Expo Go. Today you paste links instead.
-- Tested with automated tests and in a web browser. It has **not** been tested on a real phone yet. Please try it and report anything that looks off.
+- Tested with automated tests and in a web browser. The real glass only shows on an iPhone with iOS 26+, so the screenshots above (from a web browser) show the fallback look. It has **not** been tested on a real phone yet.
 - Dates on the "New trip" form are typed as YYYY-MM-DD. A real date picker is planned.
 
 ## Where the code lives
@@ -70,7 +78,7 @@ We studied screenshots of other travel apps (sky-blue backgrounds, white cards s
 | Folder | What's inside |
 |---|---|
 | `src/app/` | One file per screen (Expo Router) |
-| `src/components/` | Shared pieces like the tab bar, chips, avatars, and trip cards |
+| `src/components/` | Shared pieces: `glass/` (Glass, GlassButton, GlassChip), `list/` (iPhone-style Section and Row), Icon, trip cards |
 | `src/services/` | The "brains": Group Fit math, decision scoring, plan conflicts, cost splitting, link reading. All have tests. |
 | `src/data/` | The demo trip, the list of actions (reducer), and saving to the phone |
 | `src/domain/` | The shapes of our data (Trip, Place, Vote, and so on) |

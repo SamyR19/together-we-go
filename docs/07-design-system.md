@@ -41,26 +41,22 @@ To see it live, open the app and tap **Open the design system**.
 | `StatusBadge` | Confirmed, Flexible, Backup, Done, Needs vote, Conflict. | Every status has a **color, an icon, and a word**. It works for color-blind users and on black-and-white printouts. |
 | `Screen` | Wraps every screen. | Keeps content away from the notch and home bar. |
 
-### App pieces (added with the MVP)
-
-These live in `src/components/` and are built from the pieces above.
+### Glass and iPhone-style pieces (December rebuild)
 
 | Component | What it's for | Accessibility built in |
 |---|---|---|
-| `SkyBackground` | The sky-blue gradient with clouds at the top of Home and the trip page. | Clouds are decoration, so screen readers skip them. |
-| `FloatingTabBar` | The rounded, frosted tab bar at the bottom (Trips, Map, +, Profile). | Each tab has a word under its icon, is 56 points tall, and is read as "tab, selected." |
-| `SheetScreen` | Pop-up sheets (New trip, Add an idea, Add an expense) with a pinned save button. | Close button is labeled; the save button never scrolls away. |
-| `Chip` | Small pill toggles for filters and choices. | Read as a checkbox with "checked" state; selected chips also show a check mark, not just color. |
-| `SelectRow` | A full-width row with a round check on the right (pick a person, pace, and so on). | Read as a radio button or checkbox; selected rows show a check, not just a color. |
-| `StatTile` | Big number with a small label ("3 Trips"). | Read as one item: "3 Trips." |
-| `Avatar` / `AvatarStack` | Colored circles with a first letter. | The stack is read as a list of names. |
-| `EmptyState` | A friendly message when a list is empty. | The emoji is hidden from screen readers. |
-| `VoteButtons` | Yes / Maybe / Pass on an idea. | A radio group: "Yes for Art Institute, selected." |
-| `ScoreBar` | The 0-100 bar in the Decision Room. | Read as a progress bar with its number. |
+| `Glass` | A floating piece of real Liquid Glass (iOS 26+). Falls back to blur on older iPhones and a solid card on Android and web. | Turns solid when "Reduce Transparency" is on. Only used for controls, never for paragraphs. |
+| `GlassGroup` | Lets nearby glass pieces melt together (iOS 26+). | Layout only. |
+| `GlassButton` | Floating pill button. `prominent` tints it brand blue. | 52 points tall. Same blue (#1D64D8) in light and dark so white text always passes (5.4 : 1). |
+| `GlassChip` | Floating filter pill (Map). | Read as a checkbox; selected shows a check mark, not just color. |
+| `Section` + `Row` | iPhone Settings-style lists with colored icon squares. | Each row is read as one item ("Group Fit, 4 of 5, button"). Rows are 56+ points tall. |
+| `HeaderActions` | Buttons in the top-right of a header. Real system toolbar buttons on iPhone. | Every button needs a spoken label. |
+| `Icon` | SF Symbols on iPhone, Lucide on Android/web. | Hidden from screen readers; the words beside it carry the meaning. |
+| `TripHeroCard` | Big colorful trip card with the next step on glass. | Read as one button with the trip, dates, people, and next step. Card colors are tested for white text (4.5 : 1+). |
 
 ### Colors (December update)
 
-We switched the main color to a sky blue (`#1D64D8` in light mode, `#7DBEFF` in dark mode) and rounded the corners more (cards 20, sheets 28, buttons fully round). All color pairs still pass the WCAG AA contrast test in `src/theme/__tests__/contrast.test.ts`.
+Backgrounds match iPhone system colors (light gray #F2F2F7, and true black in dark mode). The main color is sky blue (#1D64D8 light, #7DBEFF dark). Muted text is darker than before (#4A4A55), so it passes the stricter AAA level (7 : 1) on white. All pairs are checked in `src/theme/__tests__/contrast.test.ts`.
 
 ## Accessibility rules (and how we prove them)
 

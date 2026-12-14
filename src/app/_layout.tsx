@@ -4,34 +4,31 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StoreProvider } from '@/data/store';
+import { sheetOptions } from '@/navigation/stackOptions';
 import { ThemeProvider, useTheme } from '@/theme';
 
-function AppStack() {
+function RootStack() {
   const { colors, scheme } = useTheme();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const sheet = sheetOptions(colors);
   return (
     <NavThemeProvider
       value={{
         ...base,
-        colors: {
-          ...base.colors,
-          primary: colors.primary,
-          background: colors.background,
-          card: colors.surface,
-          text: colors.text,
-          border: colors.border,
-        },
+        colors: { ...base.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border },
       }}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerBackButtonDisplayMode: 'minimal',
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTitleStyle: { fontWeight: '700' },
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen name="new-trip" options={sheet} />
+        <Stack.Screen name="join-trip" options={{ ...sheet, sheetAllowedDetents: [0.6] }} />
+        <Stack.Screen name="add-idea" options={sheet} />
+        <Stack.Screen name="add-to-plan" options={sheet} />
+        <Stack.Screen name="add-expense" options={sheet} />
+        <Stack.Screen name="import" options={sheet} />
+        <Stack.Screen name="chat" />
+      </Stack>
     </NavThemeProvider>
   );
 }
@@ -42,7 +39,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <StoreProvider>
-            <AppStack />
+            <RootStack />
           </StoreProvider>
         </ThemeProvider>
       </SafeAreaProvider>

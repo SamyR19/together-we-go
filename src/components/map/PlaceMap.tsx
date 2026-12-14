@@ -1,9 +1,10 @@
-import type { Place } from '@/domain/types';
+import { View } from 'react-native';
 
-/**
- * WEB fallback. react-native-maps only works on phones, so on the web
- * the Map tab shows just the list under this spot.
- */
+import type { Place } from '@/domain/types';
+import { useTheme } from '@/theme';
+
+/** WEB: maps only work on phones, so the web shows a plain backdrop and the list. */
 export function PlaceMap(_props: { places: Place[]; onSelect: (id: string) => void; selectedId?: string }) {
-  return null;
+  const { colors } = useTheme();
+  return <View style={{ flex: 1, backgroundColor: colors.surfaceMuted }} />;
 }

@@ -55,13 +55,13 @@ export type ColorTokens = {
 };
 
 export const lightColors: ColorTokens = {
-  background: '#F4F8FD',
+  background: '#F2F2F7',
   surface: '#FFFFFF',
-  surfaceMuted: '#EAF1FA',
-  text: '#121A26',
-  textMuted: '#5B6676',
-  border: '#E1E8F1',
-  borderStrong: '#8590A0',
+  surfaceMuted: '#E9E9EF',
+  text: '#0B0B0F',
+  textMuted: '#4A4A55',
+  border: '#DCDCE2',
+  borderStrong: '#7C7C86',
   primary: '#1D64D8',
   onPrimary: '#FFFFFF',
   primaryPressed: '#164FAD',
@@ -79,17 +79,17 @@ export const lightColors: ColorTokens = {
     needsVote: { fg: '#6B3FA0', bg: '#F1EAFB' },
     conflict: { fg: '#A3211A', bg: '#FDECEA' },
   },
-  sky: ['#3E95F2', '#8CC8FF', '#DDF0FF'],
+  sky: ['#3E95F2', '#8CC8FF', '#F2F2F7'],
 };
 
 export const darkColors: ColorTokens = {
-  background: '#0E1621',
-  surface: '#17212E',
-  surfaceMuted: '#202C3B',
-  text: '#F2F5F9',
-  textMuted: '#A7B2C1',
-  border: '#2A3747',
-  borderStrong: '#748296',
+  background: '#000000',
+  surface: '#1C1C1E',
+  surfaceMuted: '#2C2C2E',
+  text: '#FFFFFF',
+  textMuted: '#B4B4BC',
+  border: '#38383A',
+  borderStrong: '#8E8E96',
   primary: '#7DBEFF',
   onPrimary: '#06213F',
   primaryPressed: '#A8D3FF',
@@ -107,7 +107,7 @@ export const darkColors: ColorTokens = {
     needsVote: { fg: '#D4B8FF', bg: '#2C2140' },
     conflict: { fg: '#FFA39B', bg: '#3D1916' },
   },
-  sky: ['#0B2A52', '#123E72', '#0E1621'],
+  sky: ['#0B2A52', '#0F2E57', '#000000'],
 };
 
 /** Spacing on a 4-point grid. Use these instead of random numbers. */
