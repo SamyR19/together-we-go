@@ -66,13 +66,15 @@ There is no demo mode. Every screen runs on real data in our Supabase database, 
 | People | Everyone in the trip, their role, and whether they've done Group Fit (never their answers). Copy or share the join code. **Leave trip** asks first, then removes the trip from your phone. |
 | New trip | Name, place, Apple's own date pickers for start and end, and a cover picture (city, beach, mountains, and more). |
 | Group Fit | Pick when you're free, your daily budget, pace, interests, and hard "no's." Only you see your answers. The group sees a summary with no names. Budget stays hidden until 3 people answer. |
-| Add an idea | Paste a TikTok, Instagram, YouTube, or Google Maps link. The app keeps the link and guesses the name and type. |
-| Ideas | Every idea in one ranked list, and you vote right on the card. Ranks ideas out of 100 using schedule (35%), budget (25%), votes (20%), time needed (10%), and interests (10%). Says *why* each idea ranked high. Ideas that hit someone's hard "no" or go over budget are set aside, not hidden. |
-| Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. Adding an idea to the plan also posts a message in Chat, so nobody misses it. |
+| Add an idea | Paste a TikTok, Instagram, YouTube, or Google Maps link. The app keeps the link and guesses the name and type. If the same link or a very similar name is already saved, it asks "Already saved. Add anyway?" |
+| Ideas | Every idea in one ranked list, and you vote right on the card. Ranks ideas out of 100 using schedule (35%), budget (25%), votes (20%), time needed (10%), and interests (10%). Says *why* each idea ranked high. Ideas that hit someone's hard "no" or go over budget are set aside, not hidden. When the top ideas are within 5 points, a tie-breaker card lets everyone pick one favorite, or spin a wheel (only ideas nobody said "Not for me" to). The wheel's pick is posted in chat. |
+| Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. Adding an idea to the plan also posts a message in Chat, so nobody misses it. Tap an item to **move it to another day** (same times); it warns you if that clashes with something. |
 | Wallet | Add costs, split evenly or by custom amounts, and see the fewest payments needed to settle up. |
 | Chat | Group messages. A message can link to an idea. |
 | Map | The whole screen is the map, with round pins and names. A glass filter button opens a glass filter panel with counts. Tap a pin to see it on glass at the bottom. |
 | Profile | Your avatar on a sky, your numbers on glass tiles, your email and sync status, and Sign out (it asks first). |
+| Recap | After the trip: plans marked Done, the group's top-voted ideas, money spent per person per day compared with the group budget, and everyone's favorite moment (posted to chat). |
+| Share to Together We Go | In TikTok, Instagram, YouTube, Safari, or Maps, tap Share → Together We Go. The app opens, you pick the trip, and the link lands on Add an idea. (Real app build only.) |
 
 ## About the design
 
@@ -93,10 +95,9 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 
 ## Known limits (honest list)
 
-- The cover picture you pick is saved on your phone, because the database has no "cover" column yet. Friends see a cover picked from the trip's id. Adding a `cover` column would fix this.
 - The app needs internet. If you change something with no internet, it doesn't save. You see a message and can try again. Trips you already loaded still show.
 - Two separate accounts on two phones haven't been tested together yet. The syncing code has automated tests that check every database call it makes.
-- The share sheet ("Share to Together We Go" from TikTok) needs a development build, not Expo Go. Today you paste links instead.
+- **Share to Together We Go** only works in the real app build (see [Developer Setup](08-dev-setup.md)). In Expo Go, paste links instead.
 - Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
 - Trips made before this update had an emoji cover. The app changes them to the closest new cover when it opens.
 

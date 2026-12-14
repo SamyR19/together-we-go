@@ -60,13 +60,34 @@ npm start
 
 Scan the QR code with your phone's camera (iPhone) or the development build app (Android).
 
-### Quick look in Expo Go (works today)
+### Build it on a Mac (what we use now)
+
+This makes the real app, with our icon, the launch screen, and the **Share to Together We Go** button. You need a Mac with **Xcode** (free in the Mac App Store) and **CocoaPods** (`brew install cocoapods`).
+
+```bash
+npx expo run:ios
+```
+
+The first build takes 5 to 10 minutes. After that, only JavaScript changes reload, and that's instant. The `ios/` folder is made for you (we never edit it by hand and git ignores it). If you change `app.json` or add a library with native code, run `npx expo prebuild --clean` and build again.
+
+### Put it on your own iPhone (do this yourself)
+
+1. Plug your iPhone into the Mac with a cable. On the phone, tap **Trust This Computer**.
+2. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**, then restart the phone.
+3. Open `ios/TogetherWeGo.xcworkspace` in Xcode.
+4. In Xcode, open **Settings → Accounts** and sign in with your Apple ID. A free Apple ID works for testing; the app then works for 7 days before you build it again. (A paid Apple Developer account, $99 a year, is only needed for TestFlight or the App Store.)
+5. Click the **TogetherWeGo** project, then for **both** targets (**TogetherWeGo** and **ShareExtension**) open **Signing & Capabilities** and pick your name under **Team**. If Xcode says the bundle ID is taken, change `com.togetherwego.app` to something unique like `com.yourname.togetherwego` (in `app.json` too).
+6. Pick your iPhone at the top of Xcode and press the **Play** button.
+7. The first time, the iPhone may say "Untrusted Developer." Go to **Settings → General → VPN & Device Management**, tap your Apple ID, and tap **Trust**.
+8. On the Mac, run `npm start`. The app on your phone connects to it (same Wi-Fi).
+
+### Quick look in Expo Go (still works, without sharing)
 
 ```bash
 npm run start:go
 ```
 
-Scan the QR code with Expo Go (Android) or the Camera app (iPhone). Your phone and computer must be on the same Wi-Fi; if not, add `-- --tunnel`. This works today because the MVP runs in demo mode and has no share sheet yet. Once we add the share sheet, Expo Go will stop working for this project. See the [MVP Guide](09-mvp-guide.md) for a full walk-through.
+Scan the QR code with the Camera app (iPhone). Your phone and computer must be on the same Wi-Fi; if not, add `-- --tunnel`. Everything works in Expo Go except **Share to Together We Go**, which needs the real build above. See the [MVP Guide](09-mvp-guide.md) for a full walk-through.
 
 ## 4. Commands
 

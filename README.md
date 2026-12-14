@@ -74,9 +74,10 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 - [x] Project setup (Expo, Supabase, database tables, design system)
 - [x] MVP with Liquid Glass screens (see [MVP Guide](docs/09-mvp-guide.md))
 - [x] Real accounts and syncing (no demo mode; the app needs internet)
-- [ ] Social import (share sheet)
-- [ ] P1 features
-- [ ] Usability testing, round 1 and round 2
+- [x] Social import: Share to Together We Go (needs the real app build, not Expo Go)
+- [x] P1 features: duplicate warning, tie-breaker, move to another day, trip recap
+- [x] Our own app icon and launch screen
+- [ ] Usability testing, round 1 and round 2 (script ready: [Usability Test](docs/10-usability-test.md))
 - [ ] Competition demo polish
 
 ## Build documents
@@ -87,6 +88,7 @@ Around that loop: a shared map, trip chat linked to plans, a trip wallet that sp
 | [Developer Setup](docs/08-dev-setup.md) | How to run the app, and why we use a development build |
 | [Database Guide](supabase/README.md) | The live Supabase project, privacy rules, and how to test them |
 | [MVP Guide](docs/09-mvp-guide.md) | What works today, how to try it in Expo Go, and known limits |
+| [Usability Test](docs/10-usability-test.md) | A 15-minute test script for classmates, with tasks and a notes table |
 | [Design Inspiration](design-inspiration/README.md) | Our mood board of screenshots, and how to add to it |
 
 ## Running the app
