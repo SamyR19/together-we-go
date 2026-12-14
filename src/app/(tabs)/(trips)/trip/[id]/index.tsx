@@ -2,10 +2,9 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, Copy, Lightbulb, MessageCircle, Share2, Users, Wallet } from 'lucide-react-native';
+import { CalendarDays, Copy, Lightbulb, MessageCircle, Share2, UserRound, Users, Wallet } from 'lucide-react-native';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 
 import { AvatarStack } from '@/components/Avatar';
 import { Glass, GlassGroup } from '@/components/glass/Glass';
@@ -34,10 +33,11 @@ export default function TripPage() {
   const owes = (balances(trip.expenses)[state.meId] ?? 0) < -0.005;
   const step = nextStep(trip, state.meId, owes);
   const fitDone = trip.members.filter((m) => m.groupFitDone).length;
+  const [from, to] = tripGradient(trip.id);
   const go = (path: 'group-fit' | 'ideas' | 'plan' | 'wallet' | 'chat') => path === 'chat' ? router.push({ pathname: '/chat', params: { id: trip.id } }) : router.push(`/trip/${trip.id}/${path}`);
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <HeaderActions
         actions={[
           {
@@ -48,12 +48,23 @@ export default function TripPage() {
           },
         ]}
       />
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
-        style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{ paddingBottom: spacing.xxxl * 2, gap: spacing.xl }}>
+      {/* The trip's colors sit behind everything, up under the glass back button (like the sky on the home screen). */}
+      <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 640 }} />
+      <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
         <Hero trip={trip} />
-        <View style={{ paddingHorizontal: spacing.lg, gap: spacing.xl }}>
+        {/* The tools slide up over the colors on a rounded sheet. */}
+        <View
+          style={{
+            flexGrow: 1,
+            backgroundColor: colors.background,
+            borderTopLeftRadius: 32,
+            borderTopRightRadius: 32,
+            borderCurve: 'continuous',
+            paddingTop: spacing.xl,
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.xxxl * 2,
+            gap: spacing.xl,
+          }}>
           <NextStepCard step={step} onPress={() => go(stepTarget(step))} />
           <Section title="Plan together">
             <Row
@@ -85,6 +96,13 @@ export default function TripPage() {
               onPress={() => go('wallet')}
             />
             <Row
+              title="People"
+              subtitle="Who's going, invite, or leave"
+              value={String(trip.members.length)}
+              icon={{ sf: 'person.2.fill', fallback: UserRound, color: '#0E8A8A' }}
+              onPress={() => router.push(`/trip/${trip.id}/people`)}
+            />
+            <Row
               title="Chat"
               subtitle={trip.messages.at(-1)?.body ?? 'Say hi to the group'}
               icon={{ sf: 'bubble.left.and.bubble.right.fill', fallback: MessageCircle, color: '#1D64D8' }}
@@ -103,7 +121,7 @@ export default function TripPage() {
           ) : null}
         </View>
       </ScrollView>
-    </>
+    </View>
   );
 }
 
@@ -125,18 +143,15 @@ function stepTarget(step: NextStep): 'group-fit' | 'ideas' | 'plan' | 'wallet' |
 function Hero({ trip }: { trip: Trip }) {
   const { state } = useStore();
   const { spacing, radius } = useTheme();
-  const insets = useSafeAreaInsets();
   const [copied, setCopied] = useState(false);
-  const [from, to] = tripGradient(trip.id);
   const people = trip.members.map((m) => state.people[m.userId]).filter(Boolean);
-  const top = Platform.OS === 'ios' ? insets.top + 52 : spacing.lg;
 
   return (
-    <LinearGradient colors={[from, to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: top, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg }}>
-      <View style={{ position: 'absolute', right: spacing.lg, top: top + spacing.xl }}>
+    <View style={{ paddingTop: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg }}>
+      <View style={{ position: 'absolute', right: spacing.lg, top: spacing.md }}>
         <CoverBadge cover={trip.cover} size={96} />
       </View>
-      <View style={{ gap: 4, paddingRight: 120, paddingTop: spacing.xl }}>
+      <View style={{ gap: 4, paddingRight: 120, minHeight: 96, justifyContent: 'flex-end' }}>
         <AppText variant="caption" style={{ color: '#FFFFFF', textTransform: 'uppercase', letterSpacing: 0.6 }}>
           {formatDateRange(trip.startDate, trip.endDate)}
         </AppText>
@@ -160,14 +175,18 @@ function Hero({ trip }: { trip: Trip }) {
             <AppText variant="label">{copied ? 'Copied!' : `Code ${trip.joinCode}`}</AppText>
           </Pressable>
         </Glass>
-        <Glass style={{ borderRadius: radius.pill }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.sm, paddingRight: spacing.lg }}>
+        <Glass interactive style={{ borderRadius: radius.pill }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${people.length} going. See everyone.`}
+            onPress={() => router.push(`/trip/${trip.id}/people`)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, paddingHorizontal: spacing.sm, paddingRight: spacing.lg }}>
             <AvatarStack people={people} size={28} max={5} />
             <AppText variant="label">{people.length} going</AppText>
-          </View>
+          </Pressable>
         </Glass>
       </GlassGroup>
-    </LinearGradient>
+    </View>
   );
 }
 

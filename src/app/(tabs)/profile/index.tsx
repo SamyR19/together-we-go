@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { RotateCcw } from 'lucide-react-native';
-import { ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -66,10 +66,19 @@ export default function Profile() {
             destructive
             icon={{ sf: 'arrow.counterclockwise', fallback: RotateCcw, color: '#C0262D' }}
             accessibilityHint="Erases your changes and starts over"
-            onPress={() => {
-              dispatch({ type: 'reset' });
-              router.replace('/onboarding');
-            }}
+            onPress={() =>
+              Alert.alert('Reset the demo?', 'This erases your trips, ideas, and votes on this phone and brings back the sample trip.', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Reset',
+                  style: 'destructive',
+                  onPress: () => {
+                    dispatch({ type: 'reset' });
+                    router.replace('/onboarding');
+                  },
+                },
+              ])
+            }
           />
         </Section>
         <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>

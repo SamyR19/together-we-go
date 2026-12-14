@@ -41,17 +41,19 @@ The Supabase database is built and secured (see [Database Guide](../supabase/REA
 
 | Screen | What you can do |
 |---|---|
-| Welcome | 3 short slides with a big headline and a big blue Continue button, then your first name |
+| Welcome | 3 short slides with a big headline and a big blue Continue button, then your first name. Each slide slides in gently (about a quarter of a second, no bounce). |
 | Trips (home) | A sky at the top, then a white "My Trips" sheet with a big card per trip (its next step is on glass). Join with a code or add a trip. |
-| Trip page | Colorful header with the join code (tap to copy) on glass, the one next step, and a list of every tool |
+| Trip page | The trip's colors run up under the glass back button. The join code (tap to copy) and "5 going" sit on glass. Below, a rounded sheet shows the one next step and every tool. |
+| People | Everyone in the trip, their role, and whether they've done Group Fit (never their answers). Copy or share the join code. **Leave trip** asks first, then removes the trip from your phone. |
+| New trip | Name, place, Apple's own date pickers for start and end, and a cover picture (city, beach, mountains, and more). |
 | Group Fit | Pick when you're free, your daily budget, pace, interests, and hard "no's." Only you see your answers. The group sees a summary with no names. Budget stays hidden until 3 people answer. |
 | Add an idea | Paste a TikTok, Instagram, YouTube, or Google Maps link. The app keeps the link and guesses the name and type. |
 | Ideas | Every idea in one ranked list, and you vote right on the card. Ranks ideas out of 100 using schedule (35%), budget (25%), votes (20%), time needed (10%), and interests (10%). Says *why* each idea ranked high. Ideas that hit someone's hard "no" or go over budget are set aside, not hidden. |
-| Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. |
+| Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. Adding an idea to the plan also posts a message in Chat, so nobody misses it. |
 | Wallet | Add costs, split evenly or by custom amounts, and see the fewest payments needed to settle up. |
 | Chat | Group messages. A message can link to an idea. |
 | Map | The whole screen is the map, with round pins and names. A glass filter button opens a glass filter panel with counts. Tap a pin to see it on glass at the bottom. |
-| Profile | Your avatar on a sky, your numbers on glass tiles, and "Reset the demo." |
+| Profile | Your avatar on a sky, your numbers on glass tiles, and "Reset the demo" (it asks first). |
 
 ## About the design
 
@@ -66,7 +68,7 @@ Following the Expo docs, glass is never faded with opacity (it stops drawing), a
 
 **On other phones** it falls back on its own: older iPhones get a frosted blur, and Android and the web get solid cards with a soft shadow. If someone turns on **Reduce Transparency**, the glass turns solid.
 
-**Icons** are Apple's SF Symbols on iPhone and matching Lucide icons on Android.
+**Icons** are Apple's SF Symbols on iPhone and matching Lucide icons on Android. There are no emoji icons. Each idea type (food, cafe, museum, and so on) and each cost type has its own color, shown as a white icon on a rounded colored square, like iPhone Settings. The same colors are used for map pins. All of them live in one file: `src/domain/categories.ts`.
 
 We studied other travel apps for patterns, but the screens, colors, and art are our own. FBLA judges look for original work.
 
@@ -74,8 +76,8 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 
 - No real accounts or syncing yet. Two phones cannot see the same trip.
 - The share sheet ("Share to Together We Go" from TikTok) needs a development build, not Expo Go. Today you paste links instead.
-- Tested with automated tests and in a web browser. The real glass only shows on an iPhone with iOS 26+, so the screenshots above (from a web browser) show the fallback look. It has **not** been tested on a real phone yet.
-- Dates on the "New trip" form are typed as YYYY-MM-DD. A real date picker is planned.
+- Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
+- Trips made before this update had an emoji cover. The app changes them to the closest new cover when it opens.
 
 ## Where the code lives
 

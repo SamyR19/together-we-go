@@ -1,3 +1,4 @@
+import { coverFor } from '@/domain/categories';
 import type {
   AppState,
   Expense,
@@ -10,6 +11,7 @@ import type {
   VoteChoice,
 } from '@/domain/types';
 import { swapInBackup } from '@/services/itinerary';
+import { formatWindow } from '@/services/time';
 
 import { newId, newJoinCode } from './ids';
 import { buildInitialState, buildJoinableTrip } from './seed';
@@ -62,7 +64,7 @@ export function reducer(state: AppState, action: Action): AppState {
         ...action.state,
         trips: action.state.trips.map((t) => {
           const old = t as Trip & { coverEmoji?: string };
-          return { ...t, cover: old.cover ?? old.coverEmoji ?? 'city' };
+          return { ...t, cover: coverFor(old.cover ?? old.coverEmoji).id };
         }),
       };
 
@@ -142,13 +144,26 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'addToPlan':
       return editTrip(state, action.tripId, (t) => {
         const place = t.places.find((p) => p.id === action.placeId);
+        const name = place?.name ?? 'An idea';
+        const kind = action.status === 'backup' ? 'as a backup' : action.status === 'confirmed' ? 'as confirmed' : 'as flexible';
         return {
           ...t,
           itinerary: [
             ...t.itinerary,
             { id: newId('i'), placeId: action.placeId, start: action.start, end: action.end, status: action.status, backupForId: action.backupForId },
           ],
-          updates: [update('decision', `${place?.name ?? 'An idea'} was added to the plan.`), ...t.updates],
+          updates: [update('decision', `${name} was added to the plan.`), ...t.updates],
+          // US-19: decisions also show up in Trip Chat, linked to the idea, so nobody misses them.
+          messages: [
+            ...t.messages,
+            {
+              id: newId('m'),
+              senderId: me,
+              body: `Added ${name} to the plan ${kind}: ${formatWindow(action.start, action.end)}.`,
+              createdAt: now(),
+              linkedPlaceId: action.placeId,
+            },
+          ],
         };
       });
 

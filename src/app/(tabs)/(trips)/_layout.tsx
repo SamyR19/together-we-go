@@ -14,6 +14,7 @@ export default function TripsStack() {
       <Stack.Screen name="trip/[id]/ideas" options={{ ...stackOptions(colors, { largeTitle: true }), title: 'Ideas' }} />
       <Stack.Screen name="trip/[id]/plan" options={{ ...stackOptions(colors, { largeTitle: true }), title: 'Plan' }} />
       <Stack.Screen name="trip/[id]/wallet" options={{ ...stackOptions(colors, { largeTitle: true }), title: 'Wallet' }} />
+      <Stack.Screen name="trip/[id]/people" options={{ ...stackOptions(colors, { largeTitle: true }), title: 'People' }} />
     </Stack>
   );
 }
