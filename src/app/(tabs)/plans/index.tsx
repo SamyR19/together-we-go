@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { CalendarDays, ChevronRight, Luggage, Plus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { Glass } from '@/components/glass/Glass';
 import { Icon } from '@/components/Icon';
@@ -110,7 +110,7 @@ function NextUpCard({ entry, now }: { entry: AgendaItem; now: Date }) {
             <AppText variant="heading" numberOfLines={2}>
               {name}
             </AppText>
-            <AppText variant="small" tone="muted" numberOfLines={2}>
+            <AppText variant="small" tone="muted" numberOfLines={3}>
               {formatTime(entry.item.start)} to {formatTime(entry.item.end)} · {entry.trip.title}
             </AppText>
           </View>
@@ -137,10 +137,27 @@ function DayBox({ items, showTrip }: { items: AgendaItem[]; showTrip: boolean })
 
 function AgendaRow({ entry, showTrip }: { entry: AgendaItem; showTrip: boolean }) {
   const { colors, spacing } = useTheme();
+  // With very large text, the time goes on its own line so the name has room.
+  const big = useWindowDimensions().fontScale >= 1.6;
   const { item, trip, place } = entry;
   const cat = place ? PLACE_CATEGORIES[place.category] : undefined;
   const backup = item.status === 'backup';
   const name = place?.name ?? 'Plan item';
+  const details = (
+    <View style={{ flex: 1, gap: 4 }}>
+      <AppText variant="bodyStrong" numberOfLines={big ? 4 : 2}>
+        {name}
+      </AppText>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs }}>
+        <StatusBadge status={item.status} label={backup ? 'Backup plan' : undefined} />
+        {showTrip ? (
+          <AppText variant="caption" tone="muted" numberOfLines={1}>
+            {trip.title}
+          </AppText>
+        ) : null}
+      </View>
+    </View>
+  );
   return (
     <Pressable
       accessibilityRole="button"
@@ -148,36 +165,37 @@ function AgendaRow({ entry, showTrip }: { entry: AgendaItem; showTrip: boolean }
       accessibilityHint="Opens the trip's plan"
       onPress={() => open(entry)}
       style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
+        flexDirection: big ? 'column' : 'row',
+        alignItems: big ? 'stretch' : 'center',
+        gap: big ? spacing.xs : spacing.md,
         minHeight: 64,
         paddingHorizontal: spacing.lg,
         paddingVertical: spacing.md,
         backgroundColor: pressed ? colors.surfaceMuted : 'transparent',
         opacity: backup ? 0.75 : 1,
       })}>
-      <View style={{ width: 78 }}>
-        <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit>{formatTime(item.start)}</AppText>
-        <AppText variant="caption" tone="muted">
-          {formatTime(item.end)}
-        </AppText>
-      </View>
-      {cat ? <IconTile sf={cat.sf} lucide={cat.lucide} color={cat.color} size={36} /> : null}
-      <View style={{ flex: 1, gap: 4 }}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
-          {name}
-        </AppText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs }}>
-          <StatusBadge status={item.status} label={backup ? 'Backup plan' : undefined} />
-          {showTrip ? (
-            <AppText variant="caption" tone="muted" numberOfLines={1}>
-              {trip.title}
+      {big ? (
+        <>
+          <AppText variant="label">
+            {formatTime(item.start)} to {formatTime(item.end)}
+          </AppText>
+          {details}
+        </>
+      ) : (
+        <>
+          <View style={{ width: 78 }}>
+            <AppText variant="label" numberOfLines={1} adjustsFontSizeToFit>
+              {formatTime(item.start)}
             </AppText>
-          ) : null}
-        </View>
-      </View>
-      <Icon sf="chevron.right" fallback={ChevronRight} size={14} color={colors.textMuted} />
+            <AppText variant="caption" tone="muted">
+              {formatTime(item.end)}
+            </AppText>
+          </View>
+          {cat ? <IconTile sf={cat.sf} lucide={cat.lucide} color={cat.color} size={36} /> : null}
+          {details}
+          <Icon sf="chevron.right" fallback={ChevronRight} size={14} color={colors.textMuted} />
+        </>
+      )}
     </Pressable>
   );
 }

@@ -220,13 +220,15 @@ function Controls({
               onPress={onSwitchTrip}
               style={{ minHeight: 48, paddingLeft: spacing.sm, paddingRight: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <TripCover cover={trip.cover} size={32} />
-              <AppText variant="label" numberOfLines={1} style={{ flex: 1 }}>
+              <AppText variant="label" numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ flex: 1 }}>
                 {trip.title}
               </AppText>
               {weather ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Icon sf={weather.symbol as SFSymbol} fallback={Cloud} size={17} color={weatherColor(weather, satellite)} />
-                  <AppText variant="label">{weather.tempF}°</AppText>
+                  <AppText variant="label" maxFontSizeMultiplier={1.3}>
+                    {weather.tempF}°
+                  </AppText>
                 </View>
               ) : null}
               {trips.length > 1 ? <Icon sf="chevron.down" fallback={ChevronDown} size={13} color={colors.textMuted} /> : null}

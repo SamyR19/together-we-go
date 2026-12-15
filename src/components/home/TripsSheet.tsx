@@ -122,7 +122,9 @@ export function TripsSheet({
     },
   });
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
+  // Moves the real top edge (not a transform): iOS 26 works out its scroll-edge fade from
+  // where the list really is, and with a transform that fade got stuck mid-card.
+  const sheetStyle = useAnimatedStyle(() => ({ top: y.get() }));
   // Pulled all the way down, the cards fade away so only the title row shows above the tab bar.
   const bodyStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [max - 90, max - 10], [1, 0], Extrapolation.CLAMP) }));
 
@@ -141,7 +143,6 @@ export function TripsSheet({
       style={[
         {
           position: 'absolute',
-          top: 0,
           left: 0,
           right: 0,
           height: screenHeight - min + 200, // a bit extra so no gap shows while it stretches
