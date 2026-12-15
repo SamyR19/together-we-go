@@ -10,7 +10,7 @@ The app has a bottom tab bar inside each trip, so people can jump between the ma
 
 ```mermaid
 flowchart TD
-    Launch([Open app]) --> SignIn[Sign in or Try demo trip]
+    Launch([Open app]) --> SignIn[Create account or Sign in]
     SignIn --> Home[Home: My Trips]
 
     Home -->|Create trip| Create[Create Trip form]

@@ -75,6 +75,8 @@ Because services are plain TypeScript with no screen code, **we can test them ea
 
 ## Online mode vs. demo mode
 
+> **Update (Phase 2):** we dropped demo mode. The app always uses real accounts and the Supabase database, so it needs internet. The plan below is kept as a record of the first idea.
+
 The data layer has **two versions** that follow the same rules (the same "interface"):
 
 ```mermaid

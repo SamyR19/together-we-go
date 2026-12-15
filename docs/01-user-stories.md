@@ -41,9 +41,9 @@ As an **organizer**, I want to create a trip with a name, destination, and dates
 As an **organizer**, I want to share a join code or link so that my friends can join the trip in a few taps.
 
 **Acceptance criteria**
-- [ ] Every trip gets a 6-character join code.
-- [ ] I can copy the code or send the link using my phone's share sheet.
-- [ ] Only the organizer can make a new code (which stops the old one from working).
+- [x] Every trip gets a 6-character join code.
+- [x] I can copy the code or send the link using my phone's share sheet.
+- [x] Only the organizer can make a new code (which stops the old one from working).
 
 ### US-03: Join a trip — P0
 As an **invited guest**, I want to join a trip by typing a code or tapping a link so that I can start planning with my friends.
@@ -145,8 +145,10 @@ As a **member**, I want the app to warn me if a place is already saved so that o
 As a **member**, I want to import a screenshot and have the app guess the place so that I save time.
 
 **Acceptance criteria**
-- [ ] The app shows its guess and I must confirm it.
-- [ ] If it can't guess, I can type the name myself.
+- [x] The app shows its guess and I must confirm it.
+- [x] If it can't guess, I can type the name myself.
+
+*Built in Phase 4 with expo-text-extractor (MIT), which uses Apple's on-device Vision text reader. The photo never leaves the phone. It needs the real app build; in Expo Go the button is hidden.*
 
 ---
 
@@ -243,6 +245,8 @@ As a **member**, I want to share my location only for a short time so that frien
 - [ ] A clear banner shows while sharing, with a one-tap "Stop."
 - [ ] I can send "On my way" instead, without sharing location.
 
+*Not built, on purpose.* Live location is a real privacy risk for teens (it shows exactly where someone is), it needs background location permission that Apple reviews closely, and it adds little for a group that is already together on the trip. Friends can still type "On my way" in the chat. We'd only add it with parent-approved settings and a time limit.
+
 ---
 
 ## Epic 7: Trip Wallet (P0 / P1)
@@ -286,8 +290,10 @@ As a **member**, I want a group chat inside the trip so that plans and talk stay
 As a **member**, I want to attach a message to an itinerary item, vote, or expense so that the reason for a decision is easy to find later.
 
 **Acceptance criteria**
-- [ ] A linked message shows a small tag for its item. Tapping the tag opens the item.
-- [ ] The organizer can pin important messages to the top.
+- [x] A linked message shows a small tag for its item. Tapping the tag opens the item.
+- [x] The organizer can pin important messages to the top.
+
+*Built in Phase 4: long-press a message, then "Link to an idea or plan…". The idea card and plan item show the latest linked message.*
 
 ---
 
@@ -305,6 +311,8 @@ As a **member**, I want a recap after the trip so that we can remember it and pl
 ## Epic 10: Demo and Reliability (P0)
 
 ### US-32: Run the demo without internet — P0
+
+> **Dropped (Phase 2):** the team decided the app should always be the real thing, with real accounts and no demo mode. For a bad-Wi-Fi backup, bring a phone hotspot and a screen recording.
 As a **presenter**, I want a demo mode with sample data that works offline so that a bad Wi-Fi connection doesn't ruin our presentation.
 
 **Acceptance criteria**
