@@ -44,7 +44,7 @@ export function taskHref(tripId: string, task: PlanTask): Href {
  * bright pictures too. No photo? The card uses its own color gradient.
  */
 export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?: boolean }) {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, refresh } = useStore();
   const { radius, spacing, colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
@@ -161,7 +161,7 @@ export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?
           accessibilityRole="button"
           accessibilityLabel={`More for ${trip.title}`}
           hitSlop={4}
-          onPress={() => openTripMenu({ trip, isOrganizer, archived, hasCustomPhoto: !!photo?.custom, dispatch })}
+          onPress={() => openTripMenu({ trip, isOrganizer, archived, hasCustomPhoto: !!photo?.custom, dispatch, refresh })}
           style={({ pressed }) => ({
             position: 'absolute',
             top: spacing.sm,

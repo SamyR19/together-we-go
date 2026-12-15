@@ -6,7 +6,7 @@ import { ActionSheetIOS, Alert, Platform } from 'react-native';
 import type { Action } from '@/data/reducer';
 import type { Trip } from '@/domain/types';
 import { setArchived } from '@/hooks/useArchivedTrips';
-import { chooseCustomCover } from '@/hooks/useTripPhoto';
+import { chooseCustomCover, chooseSharedCover } from '@/hooks/useTripPhoto';
 
 type MenuItem = { label: string; destructive?: boolean; run: () => void };
 
@@ -20,22 +20,32 @@ export function openTripMenu(opts: {
   archived: boolean;
   hasCustomPhoto: boolean;
   dispatch: (a: Action) => void;
+  /** Download the latest, so a new shared cover shows up. */
+  refresh?: () => Promise<void>;
 }) {
   const { trip, isOrganizer, archived, hasCustomPhoto, dispatch } = opts;
+  const refresh = opts.refresh ?? (async () => {});
   void Haptics.selectionAsync();
 
   const pickPhoto = async () => {
-    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [16, 11], quality: 0.8 });
-    if (picked.canceled || !picked.assets[0]) return;
-    await chooseCustomCover(trip.id, picked.assets[0].uri);
+    // Organizers' covers are shared with the group, so we need the photo's bytes (base64) to upload.
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [16, 11], quality: 0.7, base64: isOrganizer });
+    const asset = picked.canceled ? undefined : picked.assets[0];
+    if (!asset) return;
+    if (isOrganizer) await chooseSharedCover(trip, { uri: asset.uri, base64: asset.base64 }, refresh);
+    else await chooseCustomCover(trip.id, asset.uri);
+  };
+  const resetPhoto = () => {
+    if (isOrganizer && trip.coverPhotoPath) void chooseSharedCover(trip, null, refresh);
+    else void chooseCustomCover(trip.id, null);
   };
 
   const items: MenuItem[] = [
     { label: 'Invite friends', run: () => router.push(`/trip/${trip.id}/people`) },
     ...(isOrganizer ? [{ label: 'Edit trip details', run: () => router.push({ pathname: '/new-trip', params: { edit: trip.id } }) }] : []),
     { label: 'Duplicate trip', run: () => router.push({ pathname: '/new-trip', params: { copy: trip.id } }) },
-    { label: 'Choose cover photo', run: () => void pickPhoto() },
-    ...(hasCustomPhoto ? [{ label: 'Use the city photo again', run: () => void chooseCustomCover(trip.id, null) }] : []),
+    { label: isOrganizer ? 'Choose cover photo for everyone' : 'Choose cover photo (just for me)', run: () => void pickPhoto() },
+    ...(hasCustomPhoto ? [{ label: isOrganizer || !trip.coverPhotoPath ? 'Use the city photo again' : 'Remove my cover photo', run: resetPhoto }] : []),
     {
       label: archived ? 'Move back to My Trips' : 'Archive trip',
       run: () => {

@@ -141,6 +141,8 @@ export type Trip = {
   joinCode: string;
   /** Which cover art to show (see TRIP_COVERS), like "city" or "beach". */
   cover: string;
+  /** A photo the organizer uploaded as the cover (path in the trip-covers bucket). */
+  coverPhotoPath?: string;
   members: Member[];
   preferences: Preferences[];
   places: Place[];
