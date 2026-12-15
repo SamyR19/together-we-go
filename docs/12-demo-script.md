@@ -9,7 +9,7 @@ This is what to tap and what to say for the FBLA presentation. Practice it out l
 - [ ] Phone charged to 100%, Low Power Mode **off**, Do Not Disturb **on**.
 - [ ] Screen mirroring tested with the room's projector or a cable to the laptop.
 - [ ] Signed in to the **demo account** (your organizer account). A second phone or classmate signed in as a **friend** in the same trip.
-- [ ] The trip "Chicago Spring Break" is set up with: 6+ ideas (one saved from TikTok), most people's Group Fit done, a few votes, 2 days of plan with one backup, 3 expenses, and a few chat messages.
+- [ ] The trip "Chicago Spring Break" is set up (run `supabase/seed/demo_trip.sql` once with your user id; it's already been run for Samy's account) with: 6+ ideas (one saved from TikTok), most people's Group Fit done, a few votes, 2 days of plan with one backup, 3 expenses, and a few chat messages.
 - [ ] One TikTok or Instagram post about a Chicago place saved in your phone's browser, ready to share.
 - [ ] One screenshot of a place (a food post works well) saved in Photos.
 - [ ] Phone text size set to normal. Know where Settings → Accessibility → Display & Text Size is, in case judges ask.

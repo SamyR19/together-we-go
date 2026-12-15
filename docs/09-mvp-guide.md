@@ -98,15 +98,21 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 
 ## Known limits (honest list)
 
-- The app needs internet. If you change something with no internet, it doesn't save. You see a message and can try again. Trips you already loaded still show.
+- **Offline is view only.** With no internet, you can still open your trips, the plan, the wallet, the chat, and photos you've already seen. A pill at the top says "Offline: view only" and when the phone last saved a copy. If you try to change something, the app tells you to try again when you're back online, instead of pretending it saved.
 - Two separate accounts on two phones haven't been tested together yet. The syncing code has automated tests that check every database call it makes.
 - **Share to Together We Go** only works in the real app build (see [Developer Setup](08-dev-setup.md)). In Expo Go, paste links instead.
 - Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
-- **Custom cover photos stay on your phone.** The city photo comes from Wikipedia for everyone, but a photo you pick yourself isn't uploaded yet (that needs a storage bucket in Supabase). Friends still see the city photo.
+- **Cover photos:** when the organizer picks one, it's uploaded to a private storage bucket and everyone in the trip sees it. Other members can pick a cover too, but theirs stays on their own phone only.
 - City photos need internet the first time. After that they are saved on the phone for 30 days. If a city has no photo, the colored cover shows.
-- Avatar colors need one database change (the `avatar_color` column). Until the team applies it, your name still saves, but your color stays only on your phone.
 - The rain radar comes from a free service that stops at zoom level 7, so radar looks soft when you zoom in close on a city.
+- **Weather in the plan** only shows for trip days in the next 16 days, because that's as far as the free forecast goes. A trip in March won't show weather until early March.
 - Trips made before this update had an emoji cover. The app changes them to the closest new cover when it opens.
+
+## Taking the plan outside the app
+
+- **Add to Calendar:** on the Plan screen, the calendar button adds the whole trip as an all-day event (with the plan in the notes). Open a plan and tap **Add to Calendar** to add just that one. The phone's own "New Event" screen opens already filled in, so the app never asks to read your calendar.
+- **Share the plan:** the share button on the Plan screen makes a picture of the plan (good for a group chat or a story), or sends it as plain text.
+- **Weather:** each day of the plan shows the forecast. On a rainy day it points at your backup, or suggests adding one for outdoor plans.
 
 ## Where the code lives
 
