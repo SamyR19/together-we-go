@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Luggage, Map, Plus, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, Luggage, Plus, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,11 +18,11 @@ export const TAB_BAR_SPACE = 120;
 
 const TABS: Record<string, { sf: SFSymbol; sfOn: SFSymbol; fallback: LucideIcon; label: string }> = {
   '(trips)': { sf: 'suitcase', sfOn: 'suitcase.fill', fallback: Luggage, label: 'Trips' },
-  map: { sf: 'map', sfOn: 'map.fill', fallback: Map, label: 'Map' },
+  plans: { sf: 'calendar', sfOn: 'calendar', fallback: CalendarDays, label: 'Plans' },
 };
 
 /**
- * The floating tab bar: a Liquid Glass pill (Trips, Map, +) and a glass
+ * The floating tab bar: a Liquid Glass pill (Trips, Plans, +) and a glass
  * bubble with your avatar (Profile). On iOS 26 the two pieces are real
  * glass and melt together when they get close.
  *
