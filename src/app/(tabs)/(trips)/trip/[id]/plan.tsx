@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, CloudRain, Plus } from 'lucide-react-native';
+import { CalendarDays, CalendarPlus, CloudRain, Plus, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { HeaderActions } from '@/components/HeaderActions';
 import { ScreenScroll } from '@/components/ScreenScroll';
 import { SectionHeader } from '@/components/SectionHeader';
+import { addToCalendar } from '@/components/trip/addToCalendar';
 import { DayWeatherRow } from '@/components/trip/DayWeatherRow';
 import { LinkedTalk } from '@/components/trip/LinkedTalk';
 import { Missing } from '@/components/trip/Missing';
@@ -18,6 +19,7 @@ import { useTripForecast } from '@/hooks/useTripForecast';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { ItineraryItem } from '@/domain/types';
 import { findConflicts, groupByDay, moveConflict } from '@/services/itinerary';
+import { itemCalendarDraft, tripCalendarDraft } from '@/services/planExport';
 import { daysBetween, formatDay, formatTime } from '@/services/time';
 import { useTheme } from '@/theme';
 
@@ -36,7 +38,13 @@ export default function Plan() {
 
   return (
     <>
-      <HeaderActions actions={[{ sf: 'plus', fallback: Plus, label: 'Add from ideas', onPress: () => router.push(`/trip/${trip.id}/ideas`) }]} />
+      <HeaderActions
+        actions={[
+          { sf: 'square.and.arrow.up', fallback: Share2, label: 'Share the plan', onPress: () => router.push({ pathname: '/share-plan', params: { id: trip.id } }) },
+          { sf: 'calendar.badge.plus', fallback: CalendarPlus, label: 'Add trip to calendar', onPress: () => void addToCalendar(tripCalendarDraft(trip)) },
+          { sf: 'plus', fallback: Plus, label: 'Add from ideas', onPress: () => router.push(`/trip/${trip.id}/ideas`) },
+        ]}
+      />
       <ScreenScroll>
       <AppText tone="muted">Tap a plan to change it. Plans with a backup can be swapped in one tap, like when it rains. Weather shows up for days in the next two weeks.</AppText>
       {conflicts.length > 0 ? (
@@ -186,6 +194,7 @@ function ItemCard({ tripId, item, conflict }: { tripId: string; item: ItineraryI
           />
         ) : null}
         {item.status !== 'completed' ? <Button label="Move to another day" variant="ghost" onPress={() => setMoving(!moving)} /> : null}
+        <Button label="Add to Calendar" variant="ghost" onPress={() => void addToCalendar(itemCalendarDraft(trip, item.id))} />
         <Button label="Remove" variant="ghost" onPress={() => dispatch({ type: 'removeItem', tripId, itemId: item.id })} />
       </View>
       ) : null}

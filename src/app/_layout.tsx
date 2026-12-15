@@ -33,6 +33,7 @@ function RootStack() {
         <Stack.Screen name="import" options={sheet} />
         <Stack.Screen name="link-message" options={sheet} />
         <Stack.Screen name="profile-setup" options={sheet} />
+        <Stack.Screen name="share-plan" options={sheet} />
         <Stack.Screen name="invitations" options={sheet} />
         <Stack.Screen name="chat" />
         <Stack.Screen name="sign-in" options={sheet} />
