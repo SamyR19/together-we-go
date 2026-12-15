@@ -466,6 +466,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          /** Added by migration 20261215000000; may be missing until it is applied. */
+          avatar_color?: string | null
           avatar_url: string | null
           created_at: string
           display_name: string
@@ -473,12 +475,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_color?: string | null
           avatar_url?: string | null
           created_at?: string
           display_name?: string
           id: string
         }
         Update: {
+          avatar_color?: string | null
           avatar_url?: string | null
           created_at?: string
           display_name?: string

@@ -1,4 +1,6 @@
 import { contrastRatio, WCAG_NON_TEXT, WCAG_TEXT } from '../contrast';
+import { AVATAR_COLORS } from '@/cloud/rows';
+
 import { darkColors, lightColors, type ColorTokens } from '../tokens';
 
 describe('contrastRatio', () => {
@@ -56,5 +58,12 @@ describe.each([
   });
   it.each(nonTextPairs(colors))('%s passes 3:1', (_name, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(WCAG_NON_TEXT);
+  });
+});
+
+describe('avatar colors', () => {
+  // Initials on small avatars are small text, so each color needs 4.5:1 with white.
+  it.each(AVATAR_COLORS)('white on %s passes 4.5:1', (c) => {
+    expect(contrastRatio('#FFFFFF', c)).toBeGreaterThanOrEqual(WCAG_TEXT);
   });
 });

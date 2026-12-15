@@ -46,13 +46,18 @@ export function fromDbTime(db: string): string {
 
 // ---------- Small helpers ----------
 
-const AVATAR_COLORS = ['#7C5CDB', '#E0567A', '#2E8B57', '#D9770B', '#1D64D8', '#0E8A8A', '#C0262D', '#8E4FD6'];
+export const AVATAR_COLORS = ['#7C5CDB', '#C2185B', '#257A4C', '#B45F06', '#1D64D8', '#0B7C7C', '#C0262D', '#475569'];
 
 /** Always gives the same number for the same text. */
 function hash(text: string): number {
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
   return Math.abs(h);
+}
+
+/** The color someone picked, or else the one from their id. */
+export function avatarColor(p: { id: string; avatar_color?: string | null }): string {
+  return p.avatar_color && /^#[0-9A-Fa-f]{6}$/.test(p.avatar_color) ? p.avatar_color : colorFor(p.id);
 }
 
 /** Each person always gets the same avatar color on every phone. */
@@ -139,8 +144,12 @@ export type CloudRows = {
 /** Builds the whole app state for a signed-in person from downloaded rows. */
 export function buildCloudState(userId: string, rows: CloudRows): AppState {
   const people: Record<string, Person> = {};
-  for (const p of rows.profiles) people[p.id] = { id: p.id, name: p.display_name, color: colorFor(p.id) };
-  people[userId] = { id: userId, name: rows.me?.display_name ?? people[userId]?.name ?? 'You', color: colorFor(userId) };
+  for (const p of rows.profiles) people[p.id] = { id: p.id, name: p.display_name, color: avatarColor(p) };
+  people[userId] = {
+    id: userId,
+    name: rows.me?.display_name ?? people[userId]?.name ?? 'You',
+    color: rows.me ? avatarColor(rows.me) : (people[userId]?.color ?? colorFor(userId)),
+  };
 
   // Which idea each poll option is about, so votes can be counted per idea.
   const pollTrip = new Map(rows.polls.map((p) => [p.id, p.trip_id]));

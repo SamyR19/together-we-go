@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { ActivityIndicator, View } from 'react-native';
 
+import { ProfileSetupGate } from '@/components/ProfileSetupGate';
 import { useStore } from '@/data/store';
 import { useTheme } from '@/theme';
 
@@ -25,6 +26,8 @@ export default function TabsLayout() {
   if (!state.onboarded) return <Redirect href="/onboarding" />;
 
   return (
+    <>
+    <ProfileSetupGate />
     <NativeTabs minimizeBehavior="onScrollDown" tintColor="#1D64D8">
       <NativeTabs.Trigger name="(trips)">
         <NativeTabs.Trigger.Icon sf={{ default: 'suitcase', selected: 'suitcase.fill' }} md="luggage" />
@@ -39,5 +42,6 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
+    </>
   );
 }

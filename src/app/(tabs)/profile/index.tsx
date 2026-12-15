@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { LogOut } from 'lucide-react-native';
+import { LogOut, UserRound } from 'lucide-react-native';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,6 +63,14 @@ export default function Profile() {
                 {saving ? 'Saving your changes…' : syncProblem ? `Not synced: ${syncProblem}` : 'Everything is synced. Friends in your trips see changes live.'}
               </AppText>
             </Card>
+            <Section>
+              <Row
+                title="Edit profile"
+                subtitle="Your name and avatar color"
+                icon={{ sf: 'person.crop.circle', fallback: UserRound, color: '#1D64D8' }}
+                onPress={() => router.push({ pathname: '/profile-setup', params: { edit: '1' } })}
+              />
+            </Section>
             <Section>
               <Row
                 title="Sign out"

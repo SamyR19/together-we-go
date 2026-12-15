@@ -6,11 +6,13 @@ import {
   MapPin,
   Plus,
   Ticket,
+  UserPlus,
 } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Avatar } from "@/components/Avatar";
 import { Glass } from "@/components/glass/Glass";
 import { BRAND_BLUE } from "@/components/glass/GlassButton";
 import { TAB_BAR_SPACE } from "@/components/glass/GlassTabBar";
@@ -40,6 +42,8 @@ export default function TripsHome() {
   };
   const insets = useSafeAreaInsets();
   const ideaCount = state.trips.reduce((n, t) => n + t.places.length, 0);
+  const firstTrip = state.trips[0];
+  const me = state.people[state.meId];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -116,25 +120,31 @@ export default function TripsHome() {
               justifyContent: "space-between",
             }}
           >
-            <AppText variant="title" accessibilityRole="header">
+            <AppText variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
               My Trips
             </AppText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="New trip"
-              onPress={() => router.push("/new-trip")}
-              hitSlop={8}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: BRAND_BLUE,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Icon sf="plus" fallback={Plus} size={22} color="#FFFFFF" />
-            </Pressable>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+              <RoundButton
+                label={firstTrip ? `Invite friends to ${firstTrip.title}` : "Join a trip with a code"}
+                onPress={() => router.push(firstTrip ? `/trip/${firstTrip.id}/people` : "/join-trip")}
+              >
+                <Icon sf="person.badge.plus" fallback={UserPlus} size={20} color={colors.text} />
+              </RoundButton>
+              <RoundButton label="New trip" onPress={() => router.push("/new-trip")}>
+                <Icon sf="plus" fallback={Plus} size={21} color={colors.text} />
+              </RoundButton>
+              {me ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Your profile"
+                  onPress={() => router.navigate("/profile")}
+                  hitSlop={6}
+                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                >
+                  <Avatar person={me} size={44} />
+                </Pressable>
+              ) : null}
+            </View>
           </View>
 
           {state.trips.length === 0 && syncProblem ? (
@@ -277,5 +287,33 @@ export default function TripsHome() {
         </Glass>
       </View>
     </View>
+  );
+}
+
+/**
+ * A round outlined button for the header, like the share and profile
+ * buttons in Apple's own apps. 44 points so it's easy to tap.
+ */
+function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        borderWidth: 1.5,
+        borderColor: colors.border,
+        backgroundColor: pressed ? colors.surfaceMuted : colors.surface,
+        alignItems: "center",
+        justifyContent: "center",
+      })}
+    >
+      {children}
+    </Pressable>
   );
 }

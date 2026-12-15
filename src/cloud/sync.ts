@@ -262,6 +262,22 @@ export async function newJoinCode(client: Client, tripId: string): Promise<{ cod
   return { code: data ?? undefined };
 }
 
+/**
+ * "Set up your profile": save your name and avatar color. The color needs
+ * the avatar_color column; if the database doesn't have it yet, the name
+ * still saves and we say the color is only on this phone for now.
+ */
+export async function saveProfile(client: Client, userId: string, p: { name: string; color: string }): Promise<{ error?: string; colorSaved: boolean }> {
+  const named = await client.from('profiles').update({ display_name: p.name.trim() }).eq('id', userId);
+  if (named.error) return { error: friendlyError(named.error.message), colorSaved: false };
+  const colored = await client.from('profiles').update({ avatar_color: p.color }).eq('id', userId);
+  if (colored.error) {
+    const missing = /avatar_color|column|schema cache/i.test(colored.error.message);
+    return missing ? { colorSaved: false } : { error: friendlyError(colored.error.message), colorSaved: false };
+  }
+  return { colorSaved: true };
+}
+
 /** How a message's link is stored: linked_type + linked_id, both set or both empty. */
 export function messageLinkColumns(m: Message): { linked_type: 'place' | 'item' | null; linked_id: string | null } {
   if (m.linkedItemId) return { linked_type: 'item', linked_id: m.linkedItemId };

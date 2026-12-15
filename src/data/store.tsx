@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Alert, AppState as PhoneState } from 'react-native';
 
 import { loadCloudState } from '@/cloud/load';
-import { joinTripByCode, newJoinCode, pushAction } from '@/cloud/sync';
+import { joinTripByCode, newJoinCode, pushAction, saveProfile } from '@/cloud/sync';
 import { friendlyError } from '@/services/errors';
 import type { AppState, Trip } from '@/domain/types';
 import { supabase } from '@/lib/supabase';
@@ -39,6 +39,8 @@ type Store = {
   joinWithCode: (code: string) => Promise<{ tripId?: string; error?: string }>;
   /** Organizer only: a new join code. The old one stops working. */
   makeNewJoinCode: (tripId: string) => Promise<{ code?: string; error?: string }>;
+  /** "Set up your profile": your name and avatar color. */
+  saveMyProfile: (p: { name: string; color: string }) => Promise<{ error?: string; colorSaved: boolean }>;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -66,6 +68,7 @@ const LOADING: Store = {
   refresh: noop,
   joinWithCode: async () => ({ error: 'Still loading. Try again in a second.' }),
   makeNewJoinCode: async () => ({ error: 'Still loading. Try again in a second.' }),
+  saveMyProfile: async () => ({ error: 'Still loading. Try again in a second.', colorSaved: false }),
 };
 /** Signed out: nothing to show, so the app sends you to Sign in. */
 const SIGNED_OUT: Store = { ...LOADING, ready: true, joinWithCode: async () => ({ error: 'Sign in first.' }) };
@@ -198,9 +201,27 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
     [refresh],
   );
 
+  const saveMyProfile = useCallback(
+    async (p: { name: string; color: string }) => {
+      const result = await saveProfile(supabase, userId, p);
+      if (!result.error) {
+        // Show it right away, even before the refresh (and keep the color here if the database can't store it yet).
+        const now = stateRef.current;
+        commit({ ...now, people: { ...now.people, [userId]: { id: userId, name: p.name.trim(), color: p.color } } });
+        await refresh();
+        if (!result.colorSaved) {
+          const after = stateRef.current;
+          commit({ ...after, people: { ...after.people, [userId]: { ...after.people[userId], color: p.color } } });
+        }
+      }
+      return result;
+    },
+    [userId, commit, refresh],
+  );
+
   const value = useMemo(
-    () => ({ state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode }),
-    [state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode],
+    () => ({ state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode, saveMyProfile }),
+    [state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode, saveMyProfile],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
