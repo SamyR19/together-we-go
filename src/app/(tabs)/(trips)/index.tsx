@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { ActionSheetIOS, Platform, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { ActionSheetIOS, Platform, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/Avatar";
@@ -51,6 +51,8 @@ export default function TripsHome() {
   const { state, refresh, syncProblem } = useStore();
   const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
+  // With very large text the buttons move under the title so nothing gets squeezed.
+  const stacked = useWindowDimensions().fontScale >= 1.6;
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [pulling, setPulling] = useState(false);
   const [activeOnly, setActiveOnly] = useState(false);
@@ -150,13 +152,13 @@ export default function TripsHome() {
           }}
         >
           {/* Header: title on the left, actions on the right */}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-            <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "flex-start" : "center", gap: spacing.md }}>
+            <View style={{ flex: stacked ? undefined : 1, gap: 2 }}>
               <AppText variant="title" accessibilityRole="header">
                 My Trips
               </AppText>
               {subtitle ? (
-                <AppText variant="small" tone="muted" numberOfLines={1}>
+                <AppText variant="small" tone="muted" numberOfLines={3}>
                   {subtitle}
                 </AppText>
               ) : null}

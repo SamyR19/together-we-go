@@ -184,7 +184,7 @@ export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?
             accessibilityLabel="Planning progress"
             accessibilityValue={{ min: 0, max: progress.total, now: progress.done, text: `${progress.done} of ${progress.total} done, ${progress.remaining} left` }}
             style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: spacing.md }}>
               <AppText variant="small" style={{ color: colors.text, fontWeight: '600' }}>
                 Planning {progress.percent}%
               </AppText>
@@ -238,7 +238,7 @@ export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?
                 <AppText variant="bodyStrong">
                   {next.title}
                 </AppText>
-                <AppText variant="small" tone="muted" numberOfLines={2}>
+                <AppText variant="small" tone="muted" numberOfLines={4}>
                   {next.detail}
                 </AppText>
               </View>
