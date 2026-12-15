@@ -2,8 +2,8 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Copy, DoorOpen, RefreshCw, Share2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { Copy, DoorOpen, RefreshCw, Share2, UserPlus } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { Alert, Share } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
@@ -14,6 +14,7 @@ import { Missing } from '@/components/trip/Missing';
 import { StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
 import { inviteMessage } from '@/services/invite';
+import { inviteTripMate, pendingInvitees } from '@/services/invitations';
 import type { Role } from '@/domain/types';
 
 const ROLE_LABELS: Record<Role, string> = { organizer: 'Organizer', member: 'Member', guest: 'Guest' };
@@ -29,6 +30,16 @@ export default function People() {
   const { state, dispatch, makeNewJoinCode } = useStore();
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [invited, setInvited] = useState<Set<string>>(new Set());
+  const [sending, setSending] = useState<string>();
+  useEffect(() => {
+    if (!id) return;
+    let alive = true;
+    void pendingInvitees(id).then((ids) => alive && setInvited(new Set(ids)));
+    return () => {
+      alive = false;
+    };
+  }, [id]);
   if (!trip) return <Missing />;
 
   const me = state.meId;
@@ -58,6 +69,21 @@ export default function People() {
         },
       },
     ]);
+
+  // People you've been on other trips with, who aren't in this one yet.
+  const inTrip = new Set(trip.members.map((m) => m.userId));
+  const tripMates = Object.values(state.people)
+    .filter((p) => p.id !== me && !inTrip.has(p.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const invite = async (userId: string, name: string) => {
+    setSending(userId);
+    const result = await inviteTripMate(trip.id, userId);
+    setSending(undefined);
+    if (result.error) return Alert.alert(`Couldn't invite ${name}`, result.error);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setInvited((old) => new Set([...old, userId]));
+  };
 
   const leave = () =>
     Alert.alert(`Leave ${trip.title}?`, 'The trip leaves your list and your private Group Fit answers are deleted. You can join again later with the code.', [
@@ -116,6 +142,26 @@ export default function People() {
           />
         ) : null}
       </Section>
+
+      {organizer && tripMates.length > 0 ? (
+        <Section title="People you've traveled with" footer="They'll see the invite on their Trips screen and can join with one tap.">
+          {tripMates.map((p) => {
+            const done = invited.has(p.id);
+            return (
+              <Row
+                key={p.id}
+                title={p.name}
+                subtitle={done ? 'Invited' : sending === p.id ? 'Sending…' : 'Tap to invite'}
+                leading={<Avatar person={p} size={36} />}
+                trailing={done ? <StatusBadge status="confirmed" label="Invited" /> : undefined}
+                icon={done ? undefined : { sf: 'person.badge.plus', fallback: UserPlus, color: '#1D64D8' }}
+                accessibilityHint={done ? undefined : `Invites ${p.name} to ${trip.title}`}
+                onPress={done || sending ? undefined : () => void invite(p.id, p.name)}
+              />
+            );
+          })}
+        </Section>
+      ) : null}
 
       <Section>
         <Row title="Leave trip" destructive icon={{ sf: 'rectangle.portrait.and.arrow.right', fallback: DoorOpen, color: '#C0262D' }} onPress={leave} />

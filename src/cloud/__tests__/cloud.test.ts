@@ -19,9 +19,9 @@ function rows(over: Partial<CloudRows> = {}): CloudRows {
     me: { id: ME, display_name: 'Sam', avatar_url: null, created_at: T0 },
     trips: [{ id: TRIP, title: 'Chicago', destination: 'Chicago, IL', start_date: '2027-03-12', end_date: '2027-03-14', owner_id: ME, currency: 'USD', join_code: 'ABC234', created_at: T0, cover: null }],
     members: [
-      { trip_id: TRIP, user_id: ME, role: 'organizer', join_status: 'joined', privacy_settings: {}, group_fit_done: true, joined_at: T0 },
-      { trip_id: TRIP, user_id: AMY, role: 'member', join_status: 'joined', privacy_settings: {}, group_fit_done: false, joined_at: T0 },
-      { trip_id: TRIP, user_id: BEN, role: 'member', join_status: 'left', privacy_settings: {}, group_fit_done: true, joined_at: T0 },
+      { trip_id: TRIP, user_id: ME, role: 'organizer', join_status: 'joined', privacy_settings: {}, group_fit_done: true, joined_at: T0, archived_at: null, invited_by: null },
+      { trip_id: TRIP, user_id: AMY, role: 'member', join_status: 'joined', privacy_settings: {}, group_fit_done: false, joined_at: T0, archived_at: null, invited_by: null },
+      { trip_id: TRIP, user_id: BEN, role: 'member', join_status: 'left', privacy_settings: {}, group_fit_done: true, joined_at: T0, archived_at: null, invited_by: null },
     ],
     profiles: [
       { id: ME, display_name: 'Sam', avatar_url: null, created_at: T0 },

@@ -34,9 +34,8 @@ export async function loadInvitations(userId: string): Promise<{ invitations: In
         destination: r.destination ?? undefined,
         startDate: r.start_date ?? undefined,
         endDate: r.end_date ?? undefined,
-        cover: r.cover ?? undefined,
-        invitedBy: r.invited_by ?? undefined,
-        memberCount: r.member_count,
+        invitedBy: r.invited_by_name ?? undefined,
+        memberCount: Number(r.member_count),
       })),
     };
   }
@@ -58,4 +57,18 @@ export async function answerInvitation(userId: string, tripId: string, accept: b
     return { error: 'Accepting invites needs a quick database update. For now, ask the organizer for the join code and use Join with code.' };
   }
   return { error: friendlyError(res.error.message) };
+}
+
+/** Organizer only: invite someone you've already been on a trip with. */
+export async function inviteTripMate(tripId: string, userId: string): Promise<{ error?: string }> {
+  const { error } = await supabase.rpc('invite_trip_mate', { p_trip_id: tripId, p_user_id: userId });
+  if (!error) return {};
+  // The database explains these in plain words already.
+  return { error: /organizer|already|been on a trip/i.test(error.message) ? error.message : friendlyError(error.message) };
+}
+
+/** Who has an open invite to this trip (so we can show "Invited"). */
+export async function pendingInvitees(tripId: string): Promise<string[]> {
+  const { data } = await supabase.from('trip_members').select('user_id').eq('trip_id', tripId).eq('join_status', 'invited');
+  return (data ?? []).map((r) => r.user_id);
 }

@@ -568,7 +568,9 @@ export type Database = {
       }
       trip_members: {
         Row: {
+          archived_at: string | null
           group_fit_done: boolean
+          invited_by: string | null
           join_status: string
           joined_at: string
           privacy_settings: Json
@@ -578,7 +580,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           group_fit_done?: boolean
+          invited_by?: string | null
           join_status?: string
           joined_at?: string
           privacy_settings?: Json
@@ -587,7 +591,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          archived_at?: string | null
           group_fit_done?: boolean
+          invited_by?: string | null
           join_status?: string
           joined_at?: string
           privacy_settings?: Json
@@ -747,7 +753,8 @@ export type Database = {
       get_group_fit_summary: { Args: { p_trip_id: string }; Returns: Json }
       join_trip_by_code: { Args: { p_code: string }; Returns: string }
       regenerate_join_code: { Args: { p_trip_id: string }; Returns: string }
-      /** Added by migration 20261215010000_trip_invitations. */
+      /** Added by migration 20261215010000_invites_and_archive (applied live). */
+      invite_trip_mate: { Args: { p_trip_id: string; p_user_id: string }; Returns: undefined }
       my_invitations: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -756,9 +763,9 @@ export type Database = {
           destination: string | null
           start_date: string | null
           end_date: string | null
-          cover: string | null
-          invited_by: string | null
+          invited_by_name: string | null
           member_count: number
+          invited_at: string
         }[]
       }
       respond_to_invitation: { Args: { p_trip_id: string; p_accept: boolean }; Returns: undefined }
