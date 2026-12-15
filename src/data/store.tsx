@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useNetworkState } from 'expo-network';
 import { Alert, AppState as PhoneState } from 'react-native';
 
 import { loadCloudState } from '@/cloud/load';
 import { joinTripByCode, newJoinCode, pushAction, saveProfile } from '@/cloud/sync';
-import { friendlyError } from '@/services/errors';
+import { friendlyError, isOffline } from '@/services/errors';
 import type { AppState, Trip } from '@/domain/types';
 import { supabase } from '@/lib/supabase';
 
@@ -20,6 +21,7 @@ import { reducer, type Action } from './reducer';
  * Signed out, the store is empty and the app shows Sign in.
  */
 const COVERS_KEY = 'together-we-go/covers/v1';
+const syncedKey = (userId: string) => `together-we-go/lastSynced/v1/${userId}`;
 const cloudKey = (userId: string) => `together-we-go/cloud/v1/${userId}`;
 
 /** Tables that, when someone else changes them, should refresh this phone. */
@@ -35,6 +37,10 @@ type Store = {
   syncProblem?: string;
   /** Download the latest from the database. */
   refresh: () => Promise<void>;
+  /** True with no internet. You can look at everything, but changes are paused. */
+  offline: boolean;
+  /** When this phone last downloaded the latest (ms), so offline screens can say how fresh it is. */
+  lastSyncedAt?: number;
   /** Join with a code. Returns the trip id or an error to show. */
   joinWithCode: (code: string) => Promise<{ tripId?: string; error?: string }>;
   /** Organizer only: a new join code. The old one stops working. */
@@ -66,6 +72,7 @@ const LOADING: Store = {
   ready: false,
   saving: false,
   refresh: noop,
+  offline: false,
   joinWithCode: async () => ({ error: 'Still loading. Try again in a second.' }),
   makeNewJoinCode: async () => ({ error: 'Still loading. Try again in a second.' }),
   saveMyProfile: async () => ({ error: 'Still loading. Try again in a second.', colorSaved: false }),
@@ -85,6 +92,12 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
   const pending = useRef(0);
   const covers = useRef<Record<string, string>>({});
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const offline = isOffline(useNetworkState());
+  const offlineRef = useRef(offline);
+  useEffect(() => {
+    offlineRef.current = offline;
+  }, [offline]);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number>();
 
   const commit = useCallback((next: AppState) => {
     stateRef.current = next;
@@ -99,6 +112,9 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
       const fresh = await loadCloudState(supabase, userId, covers.current);
       if (pending.current === 0) commit(fresh);
       setSyncProblem(undefined);
+      const now = Date.now();
+      setLastSyncedAt(now);
+      void AsyncStorage.setItem(syncedKey(userId), String(now));
     } catch (e) {
       setSyncProblem(friendlyError(e instanceof Error ? e.message : 'Network request failed'));
     }
@@ -114,7 +130,8 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
     let cancelled = false;
     (async () => {
       try {
-        const [raw, rawCovers] = await Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(COVERS_KEY)]);
+        const [raw, rawCovers, rawSynced] = await Promise.all([AsyncStorage.getItem(key), AsyncStorage.getItem(COVERS_KEY), AsyncStorage.getItem(syncedKey(userId))]);
+        if (rawSynced && !cancelled) setLastSyncedAt(Number(rawSynced) || undefined);
         if (rawCovers) covers.current = JSON.parse(rawCovers) as Record<string, string>;
         if (raw && !cancelled) commit(reducer(stateRef.current, { type: 'hydrate', state: JSON.parse(raw) as AppState }));
       } catch {
@@ -152,6 +169,12 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
 
   const dispatch = useCallback(
     (action: Action) => {
+      // OFFLINE VIEWING: everything saved on the phone still shows, but we don't
+      // pretend a change worked when it can't reach the database.
+      if (offlineRef.current) {
+        Alert.alert("You're offline", "You can still look at your trips, plans, and chat. Changes need the internet, so try this again when you're back online.");
+        return;
+      }
       const before = stateRef.current;
       const after = reducer(before, action);
       commit(after);
@@ -220,8 +243,8 @@ function ModeStore({ userId, children }: { userId: string; children: ReactNode }
   );
 
   const value = useMemo(
-    () => ({ state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode, saveMyProfile }),
-    [state, dispatch, ready, saving, syncProblem, refresh, joinWithCode, makeNewJoinCode, saveMyProfile],
+    () => ({ state, dispatch, ready, saving, syncProblem, refresh, offline, lastSyncedAt, joinWithCode, makeNewJoinCode, saveMyProfile }),
+    [state, dispatch, ready, saving, syncProblem, refresh, offline, lastSyncedAt, joinWithCode, makeNewJoinCode, saveMyProfile],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

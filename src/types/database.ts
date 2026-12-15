@@ -657,6 +657,7 @@ export type Database = {
       trips: {
         Row: {
           cover: string | null
+          cover_photo_path: string | null
           created_at: string
           currency: string
           destination: string | null
@@ -670,6 +671,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cover?: string | null
+          cover_photo_path?: string | null
           created_at?: string
           currency?: string
           destination?: string | null
@@ -682,6 +684,7 @@ export type Database = {
         }
         Update: {
           cover?: string | null
+          cover_photo_path?: string | null
           created_at?: string
           currency?: string
           destination?: string | null

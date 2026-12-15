@@ -272,6 +272,7 @@ export function buildCloudState(userId: string, rows: CloudRows): AppState {
       currency: t.currency,
       joinCode: t.join_code,
       cover: (t.cover && isCoverId(t.cover) ? t.cover : undefined) ?? rows.covers[t.id] ?? defaultCover(t.id),
+      coverPhotoPath: t.cover_photo_path ?? undefined,
       members,
       preferences,
       places,

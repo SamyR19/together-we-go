@@ -63,6 +63,13 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Together We Go adds your trip plans to your calendar when you ask it to.",
+          "remindersPermission": false
+        }
       ]
     ],
     "experiments": {

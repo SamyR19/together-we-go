@@ -17,7 +17,7 @@ const T0 = '2026-12-01T10:00:00+00:00';
 function rows(over: Partial<CloudRows> = {}): CloudRows {
   return {
     me: { id: ME, display_name: 'Sam', avatar_url: null, created_at: T0 },
-    trips: [{ id: TRIP, title: 'Chicago', destination: 'Chicago, IL', start_date: '2027-03-12', end_date: '2027-03-14', owner_id: ME, currency: 'USD', join_code: 'ABC234', created_at: T0, cover: null }],
+    trips: [{ id: TRIP, title: 'Chicago', destination: 'Chicago, IL', start_date: '2027-03-12', end_date: '2027-03-14', owner_id: ME, currency: 'USD', join_code: 'ABC234', created_at: T0, cover: null, cover_photo_path: null }],
     members: [
       { trip_id: TRIP, user_id: ME, role: 'organizer', join_status: 'joined', privacy_settings: {}, group_fit_done: true, joined_at: T0, archived_at: null, invited_by: null },
       { trip_id: TRIP, user_id: AMY, role: 'member', join_status: 'joined', privacy_settings: {}, group_fit_done: false, joined_at: T0, archived_at: null, invited_by: null },

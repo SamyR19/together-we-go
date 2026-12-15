@@ -64,3 +64,14 @@ export function daysBetween(startDate: string, endDate: string): string[] {
 export function minutesBetween(start: string, end: string): number {
   return Math.round((toMs(end) - toMs(start)) / 60000);
 }
+
+/** "just now", "5 min ago", "3 hr ago", "2 days ago". For "last updated" notes. */
+export function agoText(ms: number, now = Date.now()): string {
+  const min = Math.max(0, Math.round((now - ms) / 60000));
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const hr = Math.round(min / 60);
+  if (hr < 24) return `${hr} hr ago`;
+  const days = Math.round(hr / 24);
+  return `${days} day${days > 1 ? 's' : ''} ago`;
+}
