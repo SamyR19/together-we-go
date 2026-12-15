@@ -76,6 +76,27 @@ samy shared 8 screenshots of the Flighty app (saved in `design-inspiration/map`,
 - When "Reduce Motion" is on, it isn't drawn at all.
 - It never covers glass, and it never fades glass (fading breaks Liquid Glass).
 
+**What we fixed after testing it on the simulator (December 14, evening).** It was really snowing in Chicago, so we saw the snow effect live.
+- On satellite, Apple's glass turns dark by itself to match the dark photo. Dark text on it was hard to read, so the Map switches its controls to light text whenever satellite is on (`ThemeProvider scheme="dark"` around the Map).
+- The Standard and Satellite choices in the panel show a real tiny map of your trip, not colored boxes.
+- Names under pins piled up when many pins were close. Now a name shows only for the pin you pick, or when there are 4 pins or fewer. On satellite, names are white with a soft dark shadow.
+- The weather pill stays when radar is on, and the radar key sits right under it.
+- Snowflakes are soft white dots with a faint shadow (no outline). Raindrops are thin, slanted, see-through lines.
+
+Screenshots: `docs/images/dec14/` (map-standard-snow, map-satellite-radar-snow, map-panel-standard, map-panel-satellite, map-rain-effect).
+
+### Welcome picture, profile setup, and header buttons (December 14)
+
+| Pattern we learned | What we made (our own look) | Code |
+|---|---|---|
+| A friendly picture at the top of the welcome screen. | A small globe in a sky glow, a dotted trip path over it, three friend bubbles with initials, a map pin, and a cloud. Drawn in code, so it's sharp on every phone and is not copied art. Screen readers skip it. | `FriendsGlobe` |
+| A "set up your profile" step right after sign-up. | A big initial circle, your first name, and 8 colors to pick from. "Skip for now" is always there. It opens once; later you can change it under Profile → Edit profile. | `app/profile-setup.tsx`, `ProfileSetupGate` |
+| Round outlined buttons beside a big title. | On Trips home: invite friends, new trip, and your avatar (opens Profile). Each is 44 points, the size Apple says is easy to tap. | `RoundButton` (in Trips home) |
+
+**Avatar colors.** We changed some colors so white letters pass 4.5 : 1 on every one of them, and swapped a second purple for slate so all 8 look different. A test checks every color (`contrast.test.ts`). Your pick is saved in the new `avatar_color` column (see the migration `20261215000000_profile_avatar_color.sql`). If nobody picked one, the app picks a color from your account id, so you look the same on every phone.
+
+Screenshots: `docs/images/dec14/` (onboarding-friends-globe, profile-setup, trips-header-buttons).
+
 ### Colors (December update)
 
 Backgrounds match iPhone system colors (light gray #F2F2F7, and true black in dark mode). The main color is sky blue (#1D64D8 light, #7DBEFF dark). Muted text is darker than before (#4A4A55), so it passes the stricter AAA level (7 : 1) on white. All pairs are checked in `src/theme/__tests__/contrast.test.ts`.

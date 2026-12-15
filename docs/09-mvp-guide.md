@@ -60,8 +60,9 @@ There is no demo mode. Every screen runs on real data in our Supabase database, 
 
 | Screen | What you can do |
 |---|---|
-| Welcome | 3 short slides with a big headline and a big blue Continue button, then Create an account or Sign in. Each slide slides in gently (about a quarter of a second, no bounce). |
-| Trips (home) | A sky at the top, then a white "My Trips" sheet with a big card per trip (its next step is on glass). Join with a code or add a trip. |
+| Welcome | 3 short slides with a big headline and a big blue Continue button, then a picture of a globe with friends and a trip path, and Create an account or Sign in. Each slide slides in gently (about a quarter of a second, no bounce). |
+| Set up your profile | Opens once, right after you first sign in. Type your first name and pick one of 8 avatar colors. You can skip it and change it later in Profile → Edit profile. |
+| Trips (home) | A sky at the top, then a white "My Trips" sheet with a big card per trip (its next step is on glass). Next to the title: round buttons to invite friends and make a trip, and your avatar, which opens Profile. Join with a code or add a trip. |
 | Trip page | The trip's colors run up under the glass back button. The join code (tap to copy) and "5 going" sit on glass. Below, a rounded sheet shows the one next step and every tool. |
 | People | Everyone in the trip, their role, and whether they've done Group Fit (never their answers). Copy or share the join code. **Leave trip** asks first, then removes the trip from your phone. |
 | New trip | Name, place, Apple's own date pickers for start and end, and a cover picture (city, beach, mountains, and more). |
@@ -71,8 +72,8 @@ There is no demo mode. Every screen runs on real data in our Supabase database, 
 | Plan | The schedule by day. Each item is Confirmed, Flexible, Backup, or Done. Add a backup plan and swap it in with one tap (for example, if it rains). The app warns you about time conflicts. Adding an idea to the plan also posts a message in Chat, so nobody misses it. Tap an item to **move it to another day** (same times); it warns you if that clashes with something. |
 | Wallet | Add costs, split evenly or by custom amounts, and see the fewest payments needed to settle up. |
 | Chat | Group messages. A message can link to an idea. |
-| Map | The whole screen is the map, with round pins and names. A glass filter button opens a glass filter panel with counts. Tap a pin to see it on glass at the bottom. |
-| Profile | Your avatar on a sky, your numbers on glass tiles, your email and sync status, and Sign out (it asks first). |
+| Map | The whole screen is the map, with round pins. A glass filter button opens a filter panel with counts. Tap a pin to see it on glass at the bottom. On the right, one glass pill switches between **Standard and Satellite** and opens **Map and weather**: turn the rain radar on or off, and turn the weather effect on or off. The weather right now (for example "33° Snow") sits on a pill at the top. When it's raining or snowing at your trip, soft rain or snow falls over the map (it turns off when Reduce Motion is on). |
+| Profile | Your avatar on a sky, your numbers on glass tiles, your email and sync status, Edit profile (name and color), and Sign out (it asks first). |
 | Recap | After the trip: plans marked Done, the group's top-voted ideas, money spent per person per day compared with the group budget, and everyone's favorite moment (posted to chat). |
 | Share to Together We Go | In TikTok, Instagram, YouTube, Safari, or Maps, tap Share → Together We Go. The app opens, you pick the trip, and the link lands on Add an idea. (Real app build only.) |
 
@@ -99,6 +100,8 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 - Two separate accounts on two phones haven't been tested together yet. The syncing code has automated tests that check every database call it makes.
 - **Share to Together We Go** only works in the real app build (see [Developer Setup](08-dev-setup.md)). In Expo Go, paste links instead.
 - Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
+- Avatar colors need one database change (the `avatar_color` column). Until the team applies it, your name still saves, but your color stays only on your phone.
+- The rain radar comes from a free service that stops at zoom level 7, so radar looks soft when you zoom in close on a city.
 - Trips made before this update had an emoji cover. The app changes them to the closest new cover when it opens.
 
 ## Where the code lives
