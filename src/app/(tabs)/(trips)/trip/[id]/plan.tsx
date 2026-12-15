@@ -8,11 +8,13 @@ import { EmptyState } from '@/components/EmptyState';
 import { HeaderActions } from '@/components/HeaderActions';
 import { ScreenScroll } from '@/components/ScreenScroll';
 import { SectionHeader } from '@/components/SectionHeader';
+import { DayWeatherRow } from '@/components/trip/DayWeatherRow';
 import { LinkedTalk } from '@/components/trip/LinkedTalk';
 import { Missing } from '@/components/trip/Missing';
 import { IconTile } from '@/components/IconTile';
 import { AppText, Button, Card, StatusBadge } from '@/components/ui';
 import { useStore, useTrip } from '@/data/store';
+import { useTripForecast } from '@/hooks/useTripForecast';
 import { PLACE_CATEGORIES } from '@/domain/categories';
 import type { ItineraryItem } from '@/domain/types';
 import { findConflicts, groupByDay, moveConflict } from '@/services/itinerary';
@@ -24,6 +26,7 @@ export default function Plan() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const trip = useTrip(id);
   const { spacing, colors } = useTheme();
+  const forecast = useTripForecast(trip);
   if (!trip) return <Missing />;
 
   const main = trip.itinerary.filter((i) => i.status !== 'backup');
@@ -35,7 +38,7 @@ export default function Plan() {
     <>
       <HeaderActions actions={[{ sf: 'plus', fallback: Plus, label: 'Add from ideas', onPress: () => router.push(`/trip/${trip.id}/ideas`) }]} />
       <ScreenScroll>
-      <AppText tone="muted">Tap a plan to change it. Plans with a backup can be swapped in one tap, like when it rains.</AppText>
+      <AppText tone="muted">Tap a plan to change it. Plans with a backup can be swapped in one tap, like when it rains. Weather shows up for days in the next two weeks.</AppText>
       {conflicts.length > 0 ? (
         <Card style={{ backgroundColor: colors.status.conflict.bg, borderColor: colors.status.conflict.bg }}>
           <StatusBadge status="conflict" label={`${conflicts.length} time conflict${conflicts.length > 1 ? 's' : ''}`} />
@@ -57,6 +60,19 @@ export default function Plan() {
       {days.map(({ day, items }) => (
         <View key={day} style={{ gap: spacing.md }}>
           <SectionHeader title={formatDay(day)} detail={`${items.length} plan${items.length > 1 ? 's' : ''}`} />
+          {forecast[day] ? (
+            <DayWeatherRow
+              weather={forecast[day]}
+              backupsReady={items.filter((i) => trip.itinerary.some((b) => b.status === 'backup' && b.backupForId === i.id)).length}
+              outdoorWithoutBackup={
+                items.filter(
+                  (i) =>
+                    trip.places.find((p) => p.id === i.placeId)?.category === 'outdoors' &&
+                    !trip.itinerary.some((b) => b.status === 'backup' && b.backupForId === i.id),
+                ).length
+              }
+            />
+          ) : null}
           {items.map((item) => (
             <ItemCard key={item.id} tripId={trip.id} item={item} conflict={conflictIds.has(item.id)} />
           ))}

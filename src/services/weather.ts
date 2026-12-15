@@ -113,3 +113,80 @@ export function centerOf(points: { lat?: number; lng?: number }[]): { lat: numbe
   const lng = pinned.reduce((s, p) => s + p.lng, 0) / pinned.length;
   return { lat, lng };
 }
+
+/* ------------------------------------------------------------------ */
+/* WEATHER IN THE PLAN: a forecast for each day of the trip.           */
+/* ------------------------------------------------------------------ */
+
+export type DayWeather = Omit<WeatherNow, 'tempF' | 'isDay'> & {
+  day: string; // YYYY-MM-DD
+  highF: number;
+  lowF: number;
+  /** Chance of rain or snow, 0 to 100. */
+  wetChance: number;
+};
+
+/** Open-Meteo only forecasts about 16 days ahead. */
+export const FORECAST_DAYS = 16;
+
+export function dailyForecastUrl(lat: number, lng: number, start: string, end: string): string {
+  const p = new URLSearchParams({
+    latitude: lat.toFixed(3),
+    longitude: lng.toFixed(3),
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+    temperature_unit: 'fahrenheit',
+    timezone: 'auto',
+    start_date: start,
+    end_date: end,
+  });
+  return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
+}
+
+/** The trip days we can get a forecast for (today up to 16 days out). Undefined if none. */
+export function forecastWindow(startDate: string, endDate: string, today: string): { start: string; end: string } | undefined {
+  if (!startDate) return undefined;
+  const last = addDaysIso(today, FORECAST_DAYS - 1);
+  const start = startDate < today ? today : startDate;
+  const end = (endDate || startDate) > last ? last : endDate || startDate;
+  return start <= end ? { start, end } : undefined;
+}
+
+function addDaysIso(iso: string, n: number): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Reads Open-Meteo's daily answer into one entry per day. Skips broken days. */
+export function parseDailyForecast(json: unknown): Record<string, DayWeather> {
+  const daily = (json as { daily?: Record<string, unknown[]> } | null)?.daily;
+  const out: Record<string, DayWeather> = {};
+  if (!daily || !Array.isArray(daily.time)) return out;
+  daily.time.forEach((day, i) => {
+    const code = daily.weather_code?.[i];
+    const hi = daily.temperature_2m_max?.[i];
+    const lo = daily.temperature_2m_min?.[i];
+    const wet = daily.precipitation_probability_max?.[i];
+    if (typeof day !== 'string' || typeof code !== 'number' || typeof hi !== 'number' || typeof lo !== 'number') return;
+    out[day] = { ...describeWeatherCode(code, true), day, highF: Math.round(hi), lowF: Math.round(lo), wetChance: typeof wet === 'number' ? Math.round(wet) : 0 };
+  });
+  return out;
+}
+
+/** True when the day looks wet enough that outdoor plans might need a backup. */
+export function isWetDay(w: DayWeather | undefined): boolean {
+  if (!w) return false;
+  const wetKind = w.kind === 'rain' || w.kind === 'storm' || w.kind === 'snow' || w.kind === 'drizzle';
+  return w.wetChance >= 60 || (wetKind && w.wetChance >= 40) || w.kind === 'storm';
+}
+
+/** Finds a place's latitude and longitude by name, with Open-Meteo's free search. */
+export async function geocodePlace(name: string, signal?: AbortSignal): Promise<{ lat: number; lng: number } | undefined> {
+  const city = name.split(',')[0]?.trim();
+  if (!city || city.length < 2) return undefined;
+  const p = new URLSearchParams({ name: city, count: '1', language: 'en', format: 'json' });
+  const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${p.toString()}`, { signal });
+  if (!res.ok) return undefined;
+  const first = ((await res.json()) as { results?: { latitude?: number; longitude?: number }[] }).results?.[0];
+  return typeof first?.latitude === 'number' && typeof first?.longitude === 'number' ? { lat: first.latitude, lng: first.longitude } : undefined;
+}
