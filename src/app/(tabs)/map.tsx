@@ -14,17 +14,28 @@ import { WeatherEffect } from '@/components/map/WeatherEffect';
 import { PlaceMeta } from '@/components/trip/PlaceMeta';
 import { AppText } from '@/components/ui';
 import { useStore } from '@/data/store';
-import { useMapPrefs, useMapWeather } from '@/hooks/useMapWeather';
+import { useMapPrefs, useMapWeather, type MapPrefs } from '@/hooks/useMapWeather';
 import { PLACE_CATEGORIES, type IconSpec } from '@/domain/categories';
 import type { PlaceCategory } from '@/domain/types';
 import { centerOf, precipitationFor } from '@/services/weather';
-import { useTheme } from '@/theme';
+import { ThemeProvider, useTheme } from '@/theme';
 
 /**
  * MAP: the whole screen is the map. A glass filter button opens a glass
  * filter panel. The picked place floats on glass at the bottom.
  */
 export default function MapTab() {
+  const [prefs, setPrefs] = useMapPrefs();
+  // Over the dark satellite photo, Liquid Glass turns dark by itself, so the controls switch to
+  // light text to match (and stay readable). The standard map keeps the phone's own setting.
+  return (
+    <ThemeProvider scheme={prefs.mapStyle === 'satellite' ? 'dark' : undefined}>
+      <MapScreen prefs={prefs} setPrefs={setPrefs} />
+    </ThemeProvider>
+  );
+}
+
+function MapScreen({ prefs, setPrefs }: { prefs: MapPrefs; setPrefs: (c: Partial<MapPrefs>) => void }) {
   const { state } = useStore();
   const { colors, spacing, radius } = useTheme();
   const insets = useSafeAreaInsets();
@@ -33,7 +44,6 @@ export default function MapTab() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
   const [layersOpen, setLayersOpen] = useState(false);
-  const [prefs, setPrefs] = useMapPrefs();
   const trip = state.trips[tripIndex % Math.max(1, state.trips.length)];
   const center = centerOf(trip?.places ?? []);
   const { weather, radarUrl } = useMapWeather(center, prefs.radar);
@@ -87,7 +97,10 @@ export default function MapTab() {
 
       {/* Top middle: what the radar colors mean, or the weather right now */}
       <View style={{ position: 'absolute', top: insets.top + 68, left: 0, right: 0, alignItems: 'center' }} pointerEvents="box-none">
-        {prefs.radar && radarUrl ? <RadarLegend /> : weather ? <WeatherChip weather={weather} place={trip.title} /> : null}
+        <View style={{ gap: spacing.xs, alignItems: 'center' }}>
+          {weather ? <WeatherChip weather={weather} place={trip.title} /> : null}
+          {prefs.radar && radarUrl ? <RadarLegend /> : null}
+        </View>
       </View>
 
       {/* Top bar: filter button, trip name, all on glass */}
@@ -157,6 +170,7 @@ export default function MapTab() {
           radar={prefs.radar}
           effects={prefs.effects}
           weather={weather}
+          center={center}
           onChange={setPrefs}
           onClose={() => setLayersOpen(false)}
         />

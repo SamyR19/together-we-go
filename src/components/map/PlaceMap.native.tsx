@@ -53,7 +53,10 @@ export function PlaceMap({
       ) : null}
       {pinned.map((p) => {
         const on = p.id === selectedId;
-        const size = on ? 64 : 54;
+        const size = on ? 58 : 46;
+        // Names only when there's room: few pins, or the one you picked. Like Apple Maps, so labels never pile up.
+        const showName = on || pinned.length <= 4;
+        const dark = mapStyle === 'satellite';
         return (
           <Marker key={p.id} coordinate={{ latitude: p.lat!, longitude: p.lng! }} anchor={{ x: 0.5, y: 0.4 }} onPress={() => onSelect(p.id)} tracksViewChanges={false} accessibilityLabel={p.name}>
             <View style={{ alignItems: 'center', width: 110 }}>
@@ -63,7 +66,7 @@ export function PlaceMap({
                   height: size,
                   borderRadius: size / 2,
                   backgroundColor: PLACE_CATEGORIES[p.category].color,
-                  borderWidth: 4,
+                  borderWidth: 3,
                   borderColor: on ? '#1D64D8' : '#FFFFFF',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -73,14 +76,24 @@ export function PlaceMap({
                   shadowOffset: { width: 0, height: 4 },
                   elevation: 6,
                 }}>
-                <Icon sf={PLACE_CATEGORIES[p.category].sf} fallback={PLACE_CATEGORIES[p.category].lucide} size={on ? 28 : 23} color="#FFFFFF" />
+                <Icon sf={PLACE_CATEGORIES[p.category].sf} fallback={PLACE_CATEGORIES[p.category].lucide} size={on ? 26 : 20} color="#FFFFFF" />
               </View>
-              <AppText
-                variant="caption"
-                numberOfLines={2}
-                style={{ color: '#111111', textAlign: 'center', marginTop: 3, fontWeight: '700', textShadowColor: '#FFFFFF', textShadowRadius: 4 }}>
-                {p.name}
-              </AppText>
+              {showName ? (
+                <AppText
+                  variant="caption"
+                  numberOfLines={2}
+                  maxFontSizeMultiplier={1.4}
+                  style={{
+                    color: dark ? '#FFFFFF' : '#111111',
+                    textAlign: 'center',
+                    marginTop: 3,
+                    fontWeight: '700',
+                    textShadowColor: dark ? 'rgba(0,0,0,0.85)' : '#FFFFFF',
+                    textShadowRadius: 4,
+                  }}>
+                  {p.name}
+                </AppText>
+              ) : null}
             </View>
           </Marker>
         );

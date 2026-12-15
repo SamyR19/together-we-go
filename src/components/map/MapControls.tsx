@@ -1,6 +1,7 @@
 import { Check, Cloud, CloudRain, Globe, Map as MapIcon, Sparkles, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
+import MapView from 'react-native-maps';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
 import { Glass } from '@/components/glass/Glass';
@@ -102,6 +103,7 @@ export function MapLayersPanel({
   radar,
   effects,
   weather,
+  center,
   onChange,
   onClose,
 }: {
@@ -110,6 +112,8 @@ export function MapLayersPanel({
   radar: boolean;
   effects: boolean;
   weather?: WeatherNow;
+  /** Where the trip is, so the style previews show the real place. */
+  center?: { lat: number; lng: number };
   onChange: (c: { mapStyle?: MapStyle; radar?: boolean; effects?: boolean }) => void;
   onClose: () => void;
 }) {
@@ -147,8 +151,8 @@ export function MapLayersPanel({
         </View>
 
         <View accessibilityRole="radiogroup" accessibilityLabel="Map style" style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <StyleOption label="Standard" sf="map.fill" fallback={MapIcon} colors={['#E9F1E3', '#CFE3F7']} iconColor="#1D64D8" on={mapStyle === 'standard'} onPress={() => onChange({ mapStyle: 'standard' })} />
-          <StyleOption label="Satellite" sf="globe.americas.fill" fallback={Globe} colors={['#204A2E', '#0E2A4A']} iconColor="#FFFFFF" on={mapStyle === 'satellite'} onPress={() => onChange({ mapStyle: 'satellite' })} />
+          <StyleOption label="Standard" kind="standard" center={center} sf="map.fill" fallback={MapIcon} colors={['#E9F1E3', '#CFE3F7']} iconColor="#1D64D8" on={mapStyle === 'standard'} onPress={() => onChange({ mapStyle: 'standard' })} />
+          <StyleOption label="Satellite" kind="satellite" center={center} sf="globe.americas.fill" fallback={Globe} colors={['#204A2E', '#0E2A4A']} iconColor="#FFFFFF" on={mapStyle === 'satellite'} onPress={() => onChange({ mapStyle: 'satellite' })} />
         </View>
 
         <LayerRow
@@ -173,7 +177,27 @@ export function MapLayersPanel({
   );
 }
 
-function StyleOption({ label, sf, fallback, colors: fill, iconColor, on, onPress }: { label: string; sf: SFSymbol; fallback: typeof MapIcon; colors: [string, string]; iconColor: string; on: boolean; onPress: () => void }) {
+function StyleOption({
+  label,
+  kind,
+  center,
+  sf,
+  fallback,
+  colors: fill,
+  iconColor,
+  on,
+  onPress,
+}: {
+  label: string;
+  kind: MapStyle;
+  center?: { lat: number; lng: number };
+  sf: SFSymbol;
+  fallback: typeof MapIcon;
+  colors: [string, string];
+  iconColor: string;
+  on: boolean;
+  onPress: () => void;
+}) {
   const { colors, spacing } = useTheme();
   return (
     <Pressable
@@ -193,9 +217,30 @@ function StyleOption({ label, sf, fallback, colors: fill, iconColor, on, onPress
           borderColor: on ? BRAND_BLUE : colors.border,
           alignItems: 'center',
           justifyContent: 'center',
+          overflow: 'hidden',
         }}>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 38, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, backgroundColor: fill[1] }} />
-        <Icon sf={sf} fallback={fallback} size={30} color={iconColor} />
+        {center ? (
+          // A real, tiny map of the trip in this style, like the picker in Apple Maps. You can't move it.
+          <MapView
+            pointerEvents="none"
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+            mapType={kind === 'satellite' ? 'hybrid' : 'standard'}
+            initialRegion={{ latitude: center.lat, longitude: center.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
+            scrollEnabled={false}
+            zoomEnabled={false}
+            rotateEnabled={false}
+            pitchEnabled={false}
+            showsPointsOfInterests={false}
+            showsCompass={false}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          />
+        ) : (
+          <>
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 38, backgroundColor: fill[1] }} />
+            <Icon sf={sf} fallback={fallback} size={30} color={iconColor} />
+          </>
+        )}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         {on ? <Icon sf="checkmark.circle.fill" fallback={Check} size={16} color={BRAND_BLUE} /> : null}

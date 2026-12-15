@@ -40,7 +40,7 @@ function makeDrops(count: number, width: number, type: 'rain' | 'snow') {
     x: rand() * width,
     delay: rand() * (type === 'rain' ? 1400 : 6000),
     duration: type === 'rain' ? 900 + rand() * 500 : 7000 + rand() * 5000,
-    size: type === 'rain' ? 14 + rand() * 14 : 3 + rand() * 4,
+    size: type === 'rain' ? 14 + rand() * 14 : 4 + rand() * 5,
     drift: type === 'snow' ? (rand() - 0.5) * 60 : -18,
     alpha: type === 'rain' ? 0.25 + rand() * 0.25 : 0.55 + rand() * 0.35,
   }));
@@ -68,7 +68,17 @@ function Drop({ type, x, delay, duration, size, drift, alpha, height, onDark }: 
   const look =
     type === 'rain'
       ? { width: 1.5, height: size, borderRadius: 1, backgroundColor: onDark ? `rgba(220,235,255,${alpha})` : `rgba(40,90,170,${alpha})`, transform: [{ rotate: '12deg' }] }
-      : { width: size, height: size, borderRadius: size / 2, backgroundColor: `rgba(255,255,255,${alpha})`, borderWidth: onDark ? 0 : 0.75, borderColor: 'rgba(80,110,160,0.55)' };
+      : // Soft white flakes. A faint shadow lets them show on the light map without a hard outline.
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: `rgba(255,255,255,${alpha})`,
+          shadowColor: '#0B2A52',
+          shadowOpacity: onDark ? 0 : 0.35,
+          shadowRadius: 2.5,
+          shadowOffset: { width: 0, height: 0.5 },
+        };
 
   return (
     <Animated.View style={[{ position: 'absolute', top: 0, left: x }, style]}>
