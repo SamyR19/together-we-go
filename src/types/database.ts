@@ -747,6 +747,21 @@ export type Database = {
       get_group_fit_summary: { Args: { p_trip_id: string }; Returns: Json }
       join_trip_by_code: { Args: { p_code: string }; Returns: string }
       regenerate_join_code: { Args: { p_trip_id: string }; Returns: string }
+      /** Added by migration 20261215010000_trip_invitations. */
+      my_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          trip_id: string
+          title: string
+          destination: string | null
+          start_date: string | null
+          end_date: string | null
+          cover: string | null
+          invited_by: string | null
+          member_count: number
+        }[]
+      }
+      respond_to_invitation: { Args: { p_trip_id: string; p_accept: boolean }; Returns: undefined }
       save_expense: {
         Args: {
           p_amount: number

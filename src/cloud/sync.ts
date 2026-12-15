@@ -46,6 +46,18 @@ export async function pushAction(client: Client, userId: string, action: Action,
       return;
     }
 
+    case 'updateTrip': {
+      const t = action.trip;
+      await run(
+        'save the trip details',
+        client
+          .from('trips')
+          .update({ title: t.title.trim(), destination: t.destination.trim() || null, start_date: t.startDate || null, end_date: t.endDate || null, cover: t.cover })
+          .eq('id', action.tripId),
+      );
+      return;
+    }
+
     case 'leaveTrip':
       // Marking yourself "left" also deletes your private Group Fit answers (a database rule).
       await run('leave the trip', client.from('trip_members').update({ join_status: 'left' }).eq('trip_id', action.tripId).eq('user_id', userId));

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -19,14 +19,22 @@ function isoDatePlus(days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * NEW TRIP. Also used to EDIT a trip (?edit=<id>, organizers only) and to
+ * DUPLICATE one (?copy=<id>: same place and cover, new dates, a fresh group).
+ */
 export default function NewTrip() {
-  const { dispatch } = useStore();
+  const { edit, copy } = useLocalSearchParams<{ edit?: string; copy?: string }>();
+  const { state, dispatch } = useStore();
   const { spacing, colors } = useTheme();
-  const [title, setTitle] = useState('');
-  const [destination, setDestination] = useState('');
-  const [startDate, setStartDate] = useState(isoDatePlus(30));
-  const [endDate, setEndDate] = useState(isoDatePlus(32));
-  const [cover, setCover] = useState<CoverId>('city');
+  const editing = edit ? state.trips.find((t) => t.id === edit) : undefined;
+  const source = editing ?? (copy ? state.trips.find((t) => t.id === copy) : undefined);
+  const startCover = (COVER_IDS as readonly string[]).includes(source?.cover ?? '') ? (source?.cover as CoverId) : 'city';
+  const [title, setTitle] = useState(editing ? editing.title : source ? `${source.title} (copy)`.slice(0, 80) : '');
+  const [destination, setDestination] = useState(source?.destination ?? '');
+  const [startDate, setStartDate] = useState(editing?.startDate || isoDatePlus(30));
+  const [endDate, setEndDate] = useState(editing?.endDate || isoDatePlus(32));
+  const [cover, setCover] = useState<CoverId>(startCover);
   const [submitted, setSubmitted] = useState(false);
 
   const titleError = validateTripTitle(title);
@@ -37,17 +45,23 @@ export default function NewTrip() {
   const create = () => {
     setSubmitted(true);
     if (!valid) return;
+    const details = { title: title.trim(), destination: destination.trim(), startDate, endDate, cover };
+    if (editing) {
+      dispatch({ type: 'updateTrip', tripId: editing.id, trip: details });
+      router.dismiss();
+      return;
+    }
     const id = newId('t');
-    dispatch({ type: 'createTrip', id, trip: { title: title.trim(), destination: destination.trim(), startDate, endDate, cover } });
+    dispatch({ type: 'createTrip', id, trip: details });
     router.dismiss();
     router.push(`/trip/${id}`);
   };
 
   return (
     <SheetScreen
-      title="New trip"
-      subtitle="You'll be the organizer"
-      footer={<Button label="Create trip" size="lg" fullWidth onPress={create} />}>
+      title={editing ? 'Edit trip' : copy ? 'Duplicate trip' : 'New trip'}
+      subtitle={editing ? 'Everyone in the trip sees the changes' : copy ? 'Same place and cover. Pick new dates, then invite friends.' : "You'll be the organizer"}
+      footer={<Button label={editing ? 'Save changes' : 'Create trip'} size="lg" fullWidth onPress={create} />}>
       <Card>
         <TextField
           label="Trip name"

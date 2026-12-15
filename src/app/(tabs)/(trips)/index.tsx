@@ -1,21 +1,23 @@
 import { router, Stack } from "expo-router";
 import {
+  Archive,
+  ChevronDown,
+  ChevronRight,
   CloudOff,
-  Globe,
   Luggage,
-  MapPin,
   Plus,
   Ticket,
   UserPlus,
+  X,
 } from "lucide-react-native";
-import { useState } from "react";
-import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { useRef, useState } from "react";
+import { ActionSheetIOS, Platform, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/Avatar";
-import { Glass } from "@/components/glass/Glass";
-import { BRAND_BLUE } from "@/components/glass/GlassButton";
 import { TAB_BAR_SPACE } from "@/components/glass/GlassTabBar";
+import { ActivityPill } from "@/components/home/ActivityPill";
+import { BrandGlobe } from "@/components/home/BrandGlobe";
 import { Icon } from "@/components/Icon";
 import { IconTile } from "@/components/IconTile";
 import { SkyBackground } from "@/components/SkyBackground";
@@ -23,74 +25,86 @@ import { PillAction, TipCard } from "@/components/TipCard";
 import { TripHeroCard } from "@/components/trip/TripHeroCard";
 import { AppText, Button } from "@/components/ui";
 import { useStore } from "@/data/store";
+import type { Trip } from "@/domain/types";
+import { useArchivedTrips } from "@/hooks/useArchivedTrips";
+import { useInvitations } from "@/hooks/useInvitations";
+import { countdown, isActive } from "@/services/tripProgress";
 import { useTheme } from "@/theme";
 
-const HERO = 300;
+/** Sky height (about 30% shorter than before, so trips show sooner). */
+const HERO = 212;
+
+/** Soonest trip first; finished trips last. */
+function byDate(a: Trip, b: Trip) {
+  const doneA = isActive(a) ? 0 : 1;
+  const doneB = isActive(b) ? 0 : 1;
+  if (doneA !== doneB) return doneA - doneB;
+  return (a.startDate || "9999").localeCompare(b.startDate || "9999");
+}
 
 /**
- * TRIPS (home): a sky at the top with your numbers on glass, and a white
- * "My Trips" sheet that slides up over it as you scroll.
+ * TRIPS (home): a short sky with the app's globe (tap it for the Map) and
+ * an activity pill (active trips and invitations), then a "My Trips" sheet
+ * with a photo card for every trip.
  */
 export default function TripsHome() {
   const { state, refresh, syncProblem } = useStore();
-  const { colors, spacing, radius } = useTheme();
+  const { colors, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [pulling, setPulling] = useState(false);
+  const [activeOnly, setActiveOnly] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const archivedIds = useArchivedTrips();
+  const { invitations, reload: reloadInvites } = useInvitations();
+
   const pull = async () => {
     setPulling(true);
-    await refresh();
+    await Promise.all([refresh(), reloadInvites()]);
     setPulling(false);
   };
-  const insets = useSafeAreaInsets();
-  const ideaCount = state.trips.reduce((n, t) => n + t.places.length, 0);
-  const firstTrip = state.trips[0];
+
   const me = state.people[state.meId];
+  const sorted = [...state.trips].sort(byDate);
+  const current = sorted.filter((t) => !archivedIds.has(t.id));
+  const archived = sorted.filter((t) => archivedIds.has(t.id));
+  const activeCount = current.filter((t) => isActive(t)).length;
+  const shown = activeOnly ? current.filter((t) => isActive(t)) : current;
+  const soonest = current.find((t) => isActive(t) && countdown(t));
+  const subtitle =
+    current.length === 0
+      ? undefined
+      : [`${activeCount} active`, soonest ? `${soonest.title.split(" ")[0]} ${countdown(soonest)?.toLowerCase()}` : undefined]
+          .filter(Boolean)
+          .join(" · ");
+
+  /** Invite: straight to People for one trip; with several, ask which one. */
+  const invite = () => {
+    const choices = current.filter((t) => isActive(t));
+    if (choices.length === 0) return router.push("/join-trip");
+    if (choices.length === 1) return router.push(`/trip/${choices[0].id}/people`);
+    if (Platform.OS === "ios") {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { title: "Invite friends to…", options: [...choices.map((t) => t.title), "Cancel"], cancelButtonIndex: choices.length },
+        (i) => {
+          if (choices[i]) router.push(`/trip/${choices[i].id}/people`);
+        },
+      );
+    } else {
+      router.push(`/trip/${choices[0].id}/people`);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
-        <SkyBackground height={HERO + insets.top + 40}>
-          <View
-            style={{
-              position: "absolute",
-              top: insets.top + 70,
-              left: 0,
-              right: 0,
-              alignItems: "center",
-            }}
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-          >
-            {/* A big lens of Liquid Glass over the sky, holding a globe. */}
-            <Glass
-              variant="clear"
-              style={{ width: 168, height: 168, borderRadius: 84 }}
-            >
-              <View
-                style={{
-                  width: 168,
-                  height: 168,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icon
-                  sf="globe.americas.fill"
-                  fallback={Globe}
-                  size={96}
-                  color="#FFFFFF"
-                />
-              </View>
-            </Glass>
-          </View>
-        </SkyBackground>
+        <SkyBackground height={HERO + insets.top + 48} />
       </View>
 
       <ScrollView
-        contentContainerStyle={{
-          paddingTop: insets.top + HERO,
-          paddingBottom: TAB_BAR_SPACE,
-        }}
+        ref={scroller}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -101,6 +115,11 @@ export default function TripsHome() {
           />
         }
       >
+        {/* The sky: the globe sits in the middle and opens the Map */}
+        <View style={{ height: insets.top + HERO, paddingTop: insets.top + 52, alignItems: "center" }}>
+          <BrandGlobe size={104} onPress={() => router.navigate("/map")} />
+        </View>
+
         <View
           style={{
             backgroundColor: colors.background,
@@ -108,30 +127,34 @@ export default function TripsHome() {
             borderTopRightRadius: 32,
             borderCurve: "continuous",
             minHeight: 600,
+            marginTop: -12,
             padding: spacing.lg,
             paddingTop: spacing.xl,
             gap: spacing.lg,
+            shadowColor: "#0B2A52",
+            shadowOpacity: 0.08,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: -6 },
           }}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <AppText variant="title" accessibilityRole="header" style={{ flexShrink: 1 }}>
-              My Trips
-            </AppText>
+          {/* Header: title on the left, actions on the right */}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText variant="title" accessibilityRole="header">
+                My Trips
+              </AppText>
+              {subtitle ? (
+                <AppText variant="small" tone="muted" numberOfLines={1}>
+                  {subtitle}
+                </AppText>
+              ) : null}
+            </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <RoundButton
-                label={firstTrip ? `Invite friends to ${firstTrip.title}` : "Join a trip with a code"}
-                onPress={() => router.push(firstTrip ? `/trip/${firstTrip.id}/people` : "/join-trip")}
-              >
+              <RoundButton label="Invite friends" onPress={invite}>
                 <Icon sf="person.badge.plus" fallback={UserPlus} size={20} color={colors.text} />
               </RoundButton>
-              <RoundButton label="New trip" onPress={() => router.push("/new-trip")}>
-                <Icon sf="plus" fallback={Plus} size={21} color={colors.text} />
+              <RoundButton label="Create a trip" primary onPress={() => router.push("/new-trip")}>
+                <Icon sf="plus" fallback={Plus} size={22} color={colors.onPrimary} />
               </RoundButton>
               {me ? (
                 <Pressable
@@ -146,6 +169,29 @@ export default function TripsHome() {
               ) : null}
             </View>
           </View>
+
+          {activeOnly ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Showing active trips only. Show all trips"
+              onPress={() => setActiveOnly(false)}
+              style={({ pressed }) => ({
+                alignSelf: "flex-start",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                minHeight: 36,
+                paddingHorizontal: 14,
+                borderRadius: 18,
+                backgroundColor: pressed ? colors.surfaceMuted : colors.status.flexible.bg,
+              })}
+            >
+              <AppText variant="small" style={{ color: colors.status.flexible.fg, fontWeight: "600" }}>
+                Active trips only
+              </AppText>
+              <Icon sf="xmark" fallback={X} size={13} color={colors.status.flexible.fg} />
+            </Pressable>
+          ) : null}
 
           {state.trips.length === 0 && syncProblem ? (
             // Couldn't load: say why and offer a retry, instead of a misleading "No trips yet".
@@ -169,11 +215,15 @@ export default function TripsHome() {
               </AppText>
               <Button label="Try again" onPress={pull} loading={pulling} />
             </View>
-          ) : state.trips.length === 0 ? (
+          ) : current.length === 0 ? (
             <TipCard
               icon={{ sf: "suitcase.fill", lucide: Luggage, color: "#1D64D8" }}
-              title="Plan your first trip"
-              body="Start a trip and invite friends with a code, or join a friend's trip."
+              title={archived.length > 0 ? "No trips right now" : "Plan your first trip"}
+              body={
+                archived.length > 0
+                  ? "Your other trips are archived below. Start a new one or join a friend's."
+                  : "Start a trip and invite friends with a code, or join a friend's trip."
+              }
               actions={
                 <>
                   <PillAction
@@ -191,100 +241,85 @@ export default function TripsHome() {
                 </>
               }
             />
+          ) : shown.length === 0 ? (
+            <AppText tone="muted" style={{ textAlign: "center", paddingVertical: spacing.lg }}>
+              No active trips. Tap the chip above to see all of them.
+            </AppText>
           ) : (
-            state.trips.map((t) => (
-              <TripHeroCard
-                key={t.id}
-                trip={t}
-                onPress={() => router.push(`/trip/${t.id}`)}
-              />
-            ))
+            shown.map((t) => <TripHeroCard key={t.id} trip={t} />)
           )}
 
-          {state.trips.length > 0 ? (
-            <View style={{ flexDirection: "row", gap: spacing.md }}>
+          {/* Second choice under the cards: join with a code (making a trip is the blue + above) */}
+          {current.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Join a trip with a code"
+              accessibilityHint="Type the 6-letter code a friend shared"
+              onPress={() => router.push("/join-trip")}
+              style={({ pressed }) => ({
+                flexDirection: "row",
+                alignItems: "center",
+                gap: spacing.md,
+                padding: spacing.md,
+                paddingRight: spacing.lg,
+                borderRadius: 20,
+                borderCurve: "continuous",
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: pressed ? colors.surfaceMuted : colors.surface,
+              })}
+            >
+              <IconTile sf="ticket.fill" lucide={Ticket} color="#1D64D8" size={40} />
               <View style={{ flex: 1 }}>
-                <Button
-                  label="Join with code"
-                  variant="secondary"
-                  fullWidth
-                  icon={
-                    <Icon
-                      sf="ticket"
-                      fallback={Ticket}
-                      size={18}
-                      color={colors.text}
-                    />
-                  }
-                  onPress={() => router.push("/join-trip")}
-                />
+                <AppText variant="bodyStrong">Have a code?</AppText>
+                <AppText variant="small" tone="muted">
+                  Join a friend&apos;s trip
+                </AppText>
               </View>
-              <View style={{ flex: 1 }}>
-                <Button
-                  label="Add a trip"
-                  variant="secondary"
-                  fullWidth
-                  icon={
-                    <Icon
-                      sf="plus.circle.fill"
-                      fallback={Plus}
-                      size={18}
-                      color={BRAND_BLUE}
-                    />
-                  }
-                  onPress={() => router.push("/new-trip")}
-                />
-              </View>
+              <Icon sf="chevron.right" fallback={ChevronRight} size={16} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+
+          {archived.length > 0 ? (
+            <View style={{ gap: spacing.md }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showArchived }}
+                accessibilityLabel={`Archived, ${archived.length} ${archived.length === 1 ? "trip" : "trips"}`}
+                onPress={() => setShowArchived((v) => !v)}
+                style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }}
+              >
+                <Icon sf="archivebox" fallback={Archive} size={18} color={colors.textMuted} />
+                <AppText variant="bodyStrong" tone="muted" style={{ flex: 1 }}>
+                  Archived ({archived.length})
+                </AppText>
+                <Icon sf={showArchived ? "chevron.down" : "chevron.right"} fallback={showArchived ? ChevronDown : ChevronRight} size={16} color={colors.textMuted} />
+              </Pressable>
+              {showArchived ? archived.map((t) => <TripHeroCard key={t.id} trip={t} archived />) : null}
             </View>
           ) : null}
         </View>
       </ScrollView>
 
-      {/* Numbers on glass, floating over the sky */}
+      {/* Activity pill, floating over the sky */}
       <View
         style={{
           position: "absolute",
-          top: insets.top + spacing.sm,
+          top: insets.top + spacing.xs,
           left: spacing.lg,
         }}
         pointerEvents="box-none"
       >
-        <Glass style={{ borderRadius: radius.pill }}>
-          <View
-            accessible
-            accessibilityLabel={`${state.trips.length} trips, ${ideaCount} saved ideas`}
-            style={{
-              flexDirection: "row",
-              gap: spacing.lg,
-              paddingHorizontal: spacing.lg,
-              minHeight: 40,
-              alignItems: "center",
-            }}
-          >
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
-            >
-              <Icon
-                sf="suitcase.fill"
-                fallback={Luggage}
-                size={16}
-                color="#1D64D8"
-              />
-              <AppText variant="label">{state.trips.length}</AppText>
-            </View>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
-            >
-              <Icon
-                sf="mappin.circle.fill"
-                fallback={MapPin}
-                size={16}
-                color="#E5484D"
-              />
-              <AppText variant="label">{ideaCount}</AppText>
-            </View>
-          </View>
-        </Glass>
+        <ActivityPill
+          activeTrips={activeCount}
+          invitations={invitations.length}
+          activeOnly={activeOnly}
+          onTrips={() => {
+            setActiveOnly((v) => !v);
+            scroller.current?.scrollTo({ y: HERO - 24, animated: true });
+          }}
+          onInvitations={() => router.push("/invitations")}
+        />
       </View>
     </View>
   );
@@ -294,7 +329,7 @@ export default function TripsHome() {
  * A round outlined button for the header, like the share and profile
  * buttons in Apple's own apps. 44 points so it's easy to tap.
  */
-function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+function RoundButton({ label, onPress, children, primary = false }: { label: string; onPress: () => void; children: React.ReactNode; primary?: boolean }) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -306,9 +341,9 @@ function RoundButton({ label, onPress, children }: { label: string; onPress: () 
         width: 44,
         height: 44,
         borderRadius: 22,
-        borderWidth: 1.5,
+        borderWidth: primary ? 0 : 1.5,
         borderColor: colors.border,
-        backgroundColor: pressed ? colors.surfaceMuted : colors.surface,
+        backgroundColor: primary ? (pressed ? colors.primaryPressed : colors.primary) : pressed ? colors.surfaceMuted : colors.surface,
         alignItems: "center",
         justifyContent: "center",
       })}

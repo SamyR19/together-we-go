@@ -23,6 +23,7 @@ import { newId, newJoinCode } from './ids';
 export type Action =
   | { type: 'hydrate'; state: AppState }
   | { type: 'createTrip'; trip: { title: string; destination: string; startDate: string; endDate: string; cover: string }; id: string }
+  | { type: 'updateTrip'; tripId: string; trip: { title: string; destination: string; startDate: string; endDate: string; cover: string } }
   | { type: 'savePreferences'; tripId: string; prefs: Omit<Preferences, 'userId'> }
   | { type: 'addPlace'; tripId: string; place: Omit<Place, 'id' | 'createdAt' | 'submittedBy'>; id: string }
   | { type: 'removePlace'; tripId: string; placeId: string }
@@ -85,6 +86,10 @@ export function reducer(state: AppState, action: Action): AppState {
       };
       return { ...state, trips: [trip, ...state.trips] };
     }
+
+    case 'updateTrip':
+      // Organizers fix the name, place, dates, or cover (US-01).
+      return editTrip(state, action.tripId, (t) => ({ ...t, ...action.trip }));
 
     case 'savePreferences':
       return editTrip(state, action.tripId, (t) => ({
