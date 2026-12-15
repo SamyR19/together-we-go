@@ -1,13 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
-import { Banknote, CalendarDays, Camera, CircleCheck, CloudRain, Lock, MapPin, SquarePlay, Users, UtensilsCrossed } from 'lucide-react-native';
+import { Banknote, CalendarDays, Camera, CircleCheck, CloudRain, Lock, MapPin, SquarePlay, UtensilsCrossed } from 'lucide-react-native';
 import Animated, { Easing, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconTile } from '@/components/IconTile';
 import { AppText, Button } from '@/components/ui';
 import type { IconSpec } from '@/domain/categories';
+import { FriendsGlobe } from '@/components/FriendsGlobe';
 import { useTheme } from '@/theme';
 
 /** `x` nudges each card a little left or right so the stack feels hand-placed. No tilting. */
@@ -83,7 +84,7 @@ export default function Welcome() {
         {onChoose ? (
           <Animated.View key="choose" entering={entering} style={{ flex: 1, justifyContent: 'center', gap: spacing.lg }}>
             <View style={{ alignItems: 'center' }}>
-              <IconTile sf="person.2.fill" lucide={Users} color="#1D64D8" size={72} />
+              <FriendsGlobe size={bigText ? 180 : 260} />
             </View>
             <AppText variant="display" style={{ textAlign: 'center', fontSize: 36, lineHeight: 42 }} accessibilityRole="header">
               Plan with your real friends
