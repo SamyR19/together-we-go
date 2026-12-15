@@ -27,6 +27,7 @@ This page lists everything in Together We Go that we didn't write ourselves, and
 | `expo-router` | Screens and navigation | MIT | https://github.com/expo/expo |
 | `expo-share-intent` | Share to Together We Go from other apps (US-11) | MIT | https://github.com/achorein/expo-share-intent |
 | `expo-splash-screen` | Launch screen | MIT | https://github.com/expo/expo |
+| `expo-calendar` | Add to Calendar (opens the phone's own New Event screen) | MIT | https://github.com/expo/expo |
 | `expo-status-bar` | Status bar color | MIT | https://github.com/expo/expo |
 | `expo-symbols` | Apple SF Symbols icons | MIT | https://github.com/expo/expo |
 | `expo-system-ui` | Background color | MIT | https://github.com/expo/expo |
@@ -41,6 +42,7 @@ This page lists everything in Together We Go that we didn't write ourselves, and
 | `react-native-safe-area-context` | Keeps content away from the notch | MIT | https://github.com/appandflow/react-native-safe-area-context |
 | `react-native-screens` | Native screens | MIT | https://github.com/software-mansion/react-native-screens |
 | `react-native-svg` | Drawings and icons | MIT | https://github.com/software-mansion/react-native-svg |
+| `react-native-view-shot` | Turns the plan card into a picture to share | MIT | https://github.com/gre/react-native-view-shot |
 | `react-native-url-polyfill` | Lets Supabase read web addresses | MIT | https://github.com/charpeni/react-native-url-polyfill |
 | `react-native-web` | Web version | MIT | https://github.com/necolas/react-native-web |
 | `react-native-worklets` | Runs animations smoothly | MIT | https://github.com/software-mansion/react-native-reanimated |
@@ -62,7 +64,7 @@ This page lists everything in Together We Go that we didn't write ourselves, and
 | Supabase | Our database and sign-in. Stores trips and accounts. | Supabase Terms of Service, free plan |
 | Expo | Runs the app during development (Expo Go, tunnels). EAS for TestFlight later. | Expo Terms of Service, free plan |
 | Apple Maps (through `react-native-maps`) | The map on the Map tab | Map data © Apple and its data providers, shown on the map itself |
-| Open-Meteo (open-meteo.com) | The weather right now at your trip, for the weather pill and the rain or snow effect. No API key. | Free for non-commercial use. Data under CC BY 4.0, so we credit "Weather data by Open-Meteo.com". |
+| Open-Meteo (open-meteo.com) | The weather right now at your trip (weather pill, rain or snow effect), the daily forecast on the Plan screen, and finding a city on the map when no places are pinned yet. No API key. | Free for non-commercial use. Data under CC BY 4.0, so we credit "Weather data by Open-Meteo.com". |
 | Wikipedia and Wikimedia Commons | The city photo on each trip card. We search Wikipedia for the place and use the page's main picture. No API key. We send a polite app name with each request, as Wikimedia asks. | Each photo has its own free license (for example CC BY 2.0 or CC BY-SA). We show the photographer (when listed) and the license on the card, like "Photo: Wikimedia Commons · CC BY 2.0". |
 | RainViewer (rainviewer.com) | Rain radar pictures over the map. No API key. | Free for personal and educational use, up to 100 requests a minute. Radar data comes from national weather services. |
 
