@@ -97,6 +97,20 @@ Screenshots: `docs/images/dec14/` (map-standard-snow, map-satellite-radar-snow, 
 
 Screenshots: `docs/images/dec14/` (onboarding-friends-globe, profile-setup, trips-header-buttons).
 
+### My Trips home redesign (December 15)
+
+| Pattern we learned | What we made (our own look) | Code |
+|---|---|---|
+| A short, friendly picture at the top instead of a tall banner. | The sky takes about a quarter of the screen. In the middle is a glass globe: the land slowly turns, the globe floats a little, and a dotted trip path ends at a red pin. Tap it and the Map tab opens. With Reduce Motion on, it stands still. | `BrandGlobe` |
+| A small status pill like the ones in Apple Fitness. | A glass pill in the sky's top left. The suitcase side shows your active trips; tap it to show only those (it turns solid blue, and an "Active trips only ×" chip appears). The people side shows invitations; a red dot shows only when someone has invited you. | `ActivityPill` |
+| Big photo cards for each trip. | A real photo of the city (with its credit on its own line), then a colored status pill (Planning, Upcoming, In progress, Completed) and a countdown like "In 88 days". Under the photo: dates, name, place, faces, and "5 travelers". If there's no photo, the colored cover from before shows. | `TripHeroCard`, `services/destinationPhoto.ts` |
+| A progress bar that means something. | The bar counts 10 real planning jobs: your Group Fit, inviting friends, 3+ ideas, your votes, everyone's Group Fit, a locked plan, every day planned, a backup plan, costs added, and settling up. Nothing is made up. | `services/tripProgress.ts` |
+| One clear "next step." | Under the bar, one tappable box says the most useful next job, with a red "Important" dot if it's urgent. Tapping it opens the screen where you do that job. | `TripHeroCard` (`taskHref`) |
+| A ••• menu on each card. | Apple's own action sheet: invite friends, edit trip details (organizer only), duplicate trip, choose a cover photo, archive (asks first), or leave trip (asks first, in red). | `components/trip/tripMenu.ts` |
+| Big text and dark mode. | With the biggest text sizes, the round buttons move under the title and long lines wrap instead of getting cut off. In dark mode the sky turns navy and the clouds fade back. | Trips home, `SkyBackground` |
+
+Screenshots: `docs/images/dec15/` (trips-home, trips-home-dark, trips-home-large-text, trip-menu, invitations-empty).
+
 ### Colors (December update)
 
 Backgrounds match iPhone system colors (light gray #F2F2F7, and true black in dark mode). The main color is sky blue (#1D64D8 light, #7DBEFF dark). Muted text is darker than before (#4A4A55), so it passes the stricter AAA level (7 : 1) on white. All pairs are checked in `src/theme/__tests__/contrast.test.ts`.

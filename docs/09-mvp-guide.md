@@ -62,7 +62,9 @@ There is no demo mode. Every screen runs on real data in our Supabase database, 
 |---|---|
 | Welcome | 3 short slides with a big headline and a big blue Continue button, then a picture of a globe with friends and a trip path, and Create an account or Sign in. Each slide slides in gently (about a quarter of a second, no bounce). |
 | Set up your profile | Opens once, right after you first sign in. Type your first name and pick one of 8 avatar colors. You can skip it and change it later in Profile → Edit profile. |
-| Trips (home) | A sky at the top, then a white "My Trips" sheet with a big card per trip (its next step is on glass). Next to the title: round buttons to invite friends and make a trip, and your avatar, which opens Profile. Join with a code or add a trip. |
+| Trips (home) | A short sky with a glass globe (tap it to open the Map). A small pill shows your active trips (tap to show only those) and invitations (tap to see them; a red dot means someone invited you). Below, a "My Trips" sheet with one photo card per trip: its status, a countdown, who's going, a progress bar of 10 real planning jobs, and one next step you can tap to go do it. The ••• button lets you invite, edit, duplicate, change the cover photo, archive, or leave. Under the cards: "Have a code?" to join a friend's trip, and an Archived list you can open. |
+| Invitations | Trips a friend added you to, with who invited you. Join or Decline (Decline asks first). If there are none, a button lets you join with a code instead. |
+| Edit or duplicate a trip | From the ••• menu. Edit changes the name, place, dates, and cover for everyone (organizer only). Duplicate makes a copy called "(copy)" that you can change before saving. |
 | Trip page | The trip's colors run up under the glass back button. The join code (tap to copy) and "5 going" sit on glass. Below, a rounded sheet shows the one next step and every tool. |
 | People | Everyone in the trip, their role, and whether they've done Group Fit (never their answers). Copy or share the join code. **Leave trip** asks first, then removes the trip from your phone. |
 | New trip | Name, place, Apple's own date pickers for start and end, and a cover picture (city, beach, mountains, and more). |
@@ -100,6 +102,8 @@ We studied other travel apps for patterns, but the screens, colors, and art are 
 - Two separate accounts on two phones haven't been tested together yet. The syncing code has automated tests that check every database call it makes.
 - **Share to Together We Go** only works in the real app build (see [Developer Setup](08-dev-setup.md)). In Expo Go, paste links instead.
 - Tested with automated tests, on the iOS 26 Simulator, and on a real iPhone in Expo Go. The screenshots above came from a web browser, so they show the fallback look, not the glass.
+- **Custom cover photos stay on your phone.** The city photo comes from Wikipedia for everyone, but a photo you pick yourself isn't uploaded yet (that needs a storage bucket in Supabase). Friends still see the city photo.
+- City photos need internet the first time. After that they are saved on the phone for 30 days. If a city has no photo, the colored cover shows.
 - Avatar colors need one database change (the `avatar_color` column). Until the team applies it, your name still saves, but your color stays only on your phone.
 - The rain radar comes from a free service that stops at zoom level 7, so radar looks soft when you zoom in close on a city.
 - Trips made before this update had an emoji cover. The app changes them to the closest new cover when it opens.

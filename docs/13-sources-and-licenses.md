@@ -63,6 +63,7 @@ This page lists everything in Together We Go that we didn't write ourselves, and
 | Expo | Runs the app during development (Expo Go, tunnels). EAS for TestFlight later. | Expo Terms of Service, free plan |
 | Apple Maps (through `react-native-maps`) | The map on the Map tab | Map data © Apple and its data providers, shown on the map itself |
 | Open-Meteo (open-meteo.com) | The weather right now at your trip, for the weather pill and the rain or snow effect. No API key. | Free for non-commercial use. Data under CC BY 4.0, so we credit "Weather data by Open-Meteo.com". |
+| Wikipedia and Wikimedia Commons | The city photo on each trip card. We search Wikipedia for the place and use the page's main picture. No API key. We send a polite app name with each request, as Wikimedia asks. | Each photo has its own free license (for example CC BY 2.0 or CC BY-SA). We show the photographer (when listed) and the license on the card, like "Photo: Wikimedia Commons · CC BY 2.0". |
 | RainViewer (rainviewer.com) | Rain radar pictures over the map. No API key. | Free for personal and educational use, up to 100 requests a minute. Radar data comes from national weather services. |
 
 ## Icons, images, and fonts
@@ -71,7 +72,8 @@ This page lists everything in Together We Go that we didn't write ourselves, and
 |---|---|---|
 | App icon (white map pin, dotted route, cloud, blue sky) | Made by our team for this app, drawn with code | Ours |
 | Launch screen pin and Android icon | Made by our team | Ours |
-| Trip covers | Made by our team in code: a color gradient with an SF Symbol or Lucide icon on top (no photos) | Ours, plus the icon licenses below |
+| Trip covers | Made by our team in code: a color gradient with an SF Symbol or Lucide icon on top. Shown when there's no city photo. | Ours, plus the icon licenses below |
+| City photos on trip cards | Wikimedia Commons, found through Wikipedia (see Services) | The photo's own license, credited on the card |
 | iPhone icons (SF Symbols) | Apple, through `expo-symbols` | Apple lets apps on Apple devices use SF Symbols. We don't change them or use them in our logo. |
 | Android and web icons | Lucide (`lucide-react-native`) | ISC |
 | Fonts | The phone's own system font (San Francisco on iPhone, Roboto on Android). We don't bundle any font files. | Part of the phone |
