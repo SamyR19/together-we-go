@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
 import MapView, { Marker, UrlTile } from 'react-native-maps';
 
 import { Icon } from '@/components/Icon';
@@ -19,6 +20,8 @@ export function PlaceMap({
   selectedId,
   mapStyle = 'standard',
   radarUrl,
+  focusKey,
+  edgePadding,
 }: {
   places: Place[];
   onSelect: (id: string) => void;
@@ -27,7 +30,14 @@ export function PlaceMap({
   mapStyle?: MapStyle;
   /** Rain radar tiles to lay over the map (from RainViewer). */
   radarUrl?: string;
+  /** Change this (for example to a trip id) to fly the map to the places. */
+  focusKey?: string;
+  /** Room covered by things on top of the map (the sheet, the top bar), so pins land in the open part. */
+  edgePadding?: { top: number; right: number; bottom: number; left: number };
 }) {
+  const map = useRef<MapView>(null);
+  const { width, height } = useWindowDimensions();
+  const [ready, setReady] = useState(false);
   const pinned = places.filter((p) => p.lat !== undefined && p.lng !== undefined);
   const lats = pinned.map((p) => p.lat!);
   const lngs = pinned.map((p) => p.lng!);
@@ -40,8 +50,30 @@ export function PlaceMap({
       }
     : undefined;
 
+  // Fly to the trip's places whenever the trip (or the open area) changes.
+  const padKey = edgePadding ? `${edgePadding.top},${edgePadding.bottom}` : '';
+  useEffect(() => {
+    if (!ready || !map.current || pinned.length === 0) return;
+    // Work out the region ourselves so the pins sit in the open part of the map
+    // (between the top bar and the sheet), not under them.
+    const pad = edgePadding ?? { top: 80, right: 60, bottom: 80, left: 60 };
+    const open = Math.max(120, height - pad.top - pad.bottom) / height;
+    const spanLat = Math.max(0.012, Math.max(...lats) - Math.min(...lats));
+    const spanLng = Math.max(0.012, Math.max(...lngs) - Math.min(...lngs));
+    const latitudeDelta = (spanLat * 1.35) / open;
+    const longitudeDelta = Math.max(spanLng * 1.35 * (width / Math.max(120, width - pad.left - pad.right)), latitudeDelta * 0.6);
+    const midLat = (Math.min(...lats) + Math.max(...lats)) / 2;
+    const midLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
+    // Move the center so the pins' middle lands in the middle of the open part.
+    const shift = ((pad.bottom - pad.top) / 2 / height) * latitudeDelta;
+    const shiftLng = ((pad.right - pad.left) / 2 / width) * longitudeDelta;
+    map.current.animateToRegion({ latitude: midLat - shift, longitude: midLng + shiftLng, latitudeDelta, longitudeDelta }, 650);
+  }, [ready, focusKey, padKey, pinned.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <MapView
+      ref={map}
+      onMapReady={() => setReady(true)}
       style={{ flex: 1 }}
       initialRegion={region}
       mapType={mapStyle === 'satellite' ? 'hybrid' : 'standard'}

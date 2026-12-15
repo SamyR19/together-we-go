@@ -27,7 +27,7 @@ export default function WebTabsLayout() {
   return (
     <Tabs tabBar={(props) => <GlassTabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
       <Tabs.Screen name="(trips)" />
-      <Tabs.Screen name="map" />
+      <Tabs.Screen name="plans" />
       <Tabs.Screen name="profile" />
     </Tabs>
   );
