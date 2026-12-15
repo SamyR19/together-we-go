@@ -134,7 +134,7 @@ export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?
                 {trip.title}
               </AppText>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Icon sf="mappin.and.ellipse" fallback={MapPin} size={14} color="#FFFFFF" />
+                <Icon sf="mappin" fallback={MapPin} size={14} color="#FFFFFF" />
                 <AppText variant="small" style={{ color: '#FFFFFF', opacity: 0.95, flexShrink: 1 }} numberOfLines={1}>
                   {trip.destination || 'Somewhere fun'}
                 </AppText>
@@ -146,12 +146,12 @@ export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?
                     {people.length} {people.length === 1 ? 'traveler' : 'travelers'}
                   </AppText>
                 </View>
-                {photo?.credit ? (
-                  <AppText variant="caption" numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ color: '#FFFFFF', opacity: 0.75, fontSize: 10, maxWidth: '45%' }}>
-                    {photo.credit}
-                  </AppText>
-                ) : null}
               </View>
+              {photo?.credit ? (
+                <AppText variant="caption" numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ color: '#FFFFFF', opacity: 0.8, fontSize: 10, marginTop: spacing.sm, textAlign: 'right' }}>
+                  {photo.credit}
+                </AppText>
+              ) : null}
             </View>
           </View>
         </Pressable>
@@ -171,7 +171,7 @@ export function TripHeroCard({ trip, archived = false }: { trip: Trip; archived?
             borderRadius: 22,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: pressed ? 'rgba(6,18,40,0.7)' : 'rgba(6,18,40,0.45)',
+            backgroundColor: pressed ? 'rgba(6,18,40,0.75)' : 'rgba(6,18,40,0.55)',
           })}>
           <Icon sf="ellipsis" fallback={Ellipsis} size={20} color="#FFFFFF" />
         </Pressable>

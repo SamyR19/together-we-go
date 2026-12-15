@@ -40,7 +40,7 @@ export function openTripMenu(opts: {
       label: archived ? 'Move back to My Trips' : 'Archive trip',
       run: () => {
         if (archived) return void setArchived(trip.id, false);
-        Alert.alert(`Archive ${trip.title}?`, 'It moves to Archived at the bottom of My Trips, on this phone only. You stay in the group and can bring it back any time.', [
+        Alert.alert(`Archive ${trip.title}?`, 'It moves to Archived at the bottom of My Trips. Only you stop seeing it there: you stay in the group, and you can bring it back any time.', [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Archive', onPress: () => void setArchived(trip.id, true) },
         ]);

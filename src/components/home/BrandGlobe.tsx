@@ -83,21 +83,7 @@ export function BrandGlobe({ size = 120, onPress }: { size?: number; onPress: ()
         onPress();
       }}
       hitSlop={8}>
-      <Animated.View style={[{ width: art, height: lens + 20, alignItems: 'center', justifyContent: 'center' }, floatStyle]}>
-        {/* Soft shadow on the "ground" under the lens, for depth */}
-        <View
-          style={{
-            position: 'absolute',
-            bottom: 2,
-            width: size * 0.8,
-            height: 14,
-            borderRadius: 7,
-            backgroundColor: '#0B2A52',
-            opacity: 0.12,
-            transform: [{ scaleX: 1.2 }],
-          }}
-        />
-
+      <Animated.View style={[{ width: art, height: lens + 12, alignItems: 'center', justifyContent: 'center' }, floatStyle]}>
         {/* The lens of glass */}
         <Glass variant="clear" style={{ width: lens, height: lens, borderRadius: lens / 2 }}>
           <View style={{ width: lens, height: lens, alignItems: 'center', justifyContent: 'center' }}>
@@ -165,7 +151,7 @@ export function BrandGlobe({ size = 120, onPress }: { size?: number; onPress: ()
         </Glass>
 
         {/* A trip route arcing over the planet, between two pins */}
-        <Svg width={art} height={lens + 20} style={{ position: 'absolute' }} pointerEvents="none">
+        <Svg width={art} height={lens + 12} style={{ position: 'absolute' }} pointerEvents="none">
           <Path
             d={`M${art * 0.16} ${lens * 0.62} C ${art * 0.26} ${lens * 0.02}, ${art * 0.74} ${lens * 0.02}, ${art * 0.84} ${lens * 0.5}`}
             fill="none"

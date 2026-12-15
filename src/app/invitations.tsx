@@ -64,15 +64,18 @@ export default function Invitations() {
             <AppText tone="muted" style={{ textAlign: 'center' }}>
               When a friend adds you to a trip, it shows up here. Got a code from a friend instead?
             </AppText>
+            <View style={{ alignSelf: 'stretch', marginTop: spacing.sm }}>
             <Button
               label="Join with a code"
               variant="secondary"
+              fullWidth
               icon={<Icon sf="ticket" fallback={Ticket} size={18} color="#1D64D8" />}
               onPress={() => {
                 router.dismiss();
                 router.push('/join-trip');
               }}
             />
+            </View>
           </View>
         </Card>
       ) : (

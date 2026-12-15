@@ -25,7 +25,7 @@ export type DestinationPhoto = {
 const API = 'https://en.wikipedia.org/w/api.php';
 const HEADERS = { 'Api-User-Agent': 'TogetherWeGo/1.0 (FBLA student project)' };
 const CACHE_DAYS = 30;
-const cacheKey = (q: string) => `twg.photo.v1.${q}`;
+const cacheKey = (q: string) => `twg.photo.v2.${q}`;
 const customKey = (tripId: string) => `twg.cover.custom.v1.${tripId}`;
 
 const US_STATES = new Set(
@@ -100,7 +100,9 @@ async function fetchPhoto(query: string): Promise<DestinationPhoto | null> {
       });
       const r = await fetch(`${API}?${info}`, { headers: HEADERS });
       const meta = ((await r.json()) as InfoAnswer).query?.pages?.[0]?.imageinfo?.[0]?.extmetadata;
-      const artist = plainText(meta?.Artist?.value);
+      const rawArtist = plainText(meta?.Artist?.value);
+      // Some photos are edits of other files; their "artist" is just a file name.
+      const artist = rawArtist && !/File:|^https?:/i.test(rawArtist) ? rawArtist : undefined;
       const license = plainText(meta?.LicenseShortName?.value);
       credit = [artist ? `Photo: ${artist}` : 'Photo: Wikimedia Commons', license].filter(Boolean).join(' · ');
     } catch {

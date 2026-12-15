@@ -34,7 +34,7 @@ export function ActivityPill({
     minHeight: 44,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
-    backgroundColor: on ? colors.status.flexible.bg : pressed ? 'rgba(0,0,0,0.06)' : 'transparent',
+    backgroundColor: on ? colors.primary : pressed ? 'rgba(0,0,0,0.06)' : 'transparent',
   });
 
   return (
@@ -51,8 +51,8 @@ export function ActivityPill({
               onTrips();
             }}
             style={({ pressed }) => segment(pressed, activeOnly)}>
-            <Icon sf="suitcase.fill" fallback={Luggage} size={18} color={colors.primary} />
-            <AppText variant="bodyStrong" maxFontSizeMultiplier={1.4}>
+            <Icon sf="suitcase.fill" fallback={Luggage} size={18} color={activeOnly ? colors.onPrimary : colors.primary} />
+            <AppText variant="bodyStrong" maxFontSizeMultiplier={1.4} style={activeOnly ? { color: colors.onPrimary } : undefined}>
               {activeTrips}
             </AppText>
           </Pressable>

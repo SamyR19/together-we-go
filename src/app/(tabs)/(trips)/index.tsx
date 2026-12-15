@@ -116,8 +116,21 @@ export default function TripsHome() {
         }
       >
         {/* The sky: the globe sits in the middle and opens the Map */}
-        <View style={{ height: insets.top + HERO, paddingTop: insets.top + 52, alignItems: "center" }}>
+        <View style={{ height: insets.top + HERO, paddingTop: insets.top + 46, alignItems: "center" }}>
           <BrandGlobe size={104} onPress={() => router.navigate("/map")} />
+          {/* Activity pill: scrolls away with the sky */}
+          <View style={{ position: "absolute", top: insets.top + spacing.xs, left: spacing.lg }}>
+            <ActivityPill
+            activeTrips={activeCount}
+            invitations={invitations.length}
+            activeOnly={activeOnly}
+            onTrips={() => {
+              setActiveOnly((v) => !v);
+              scroller.current?.scrollTo({ y: HERO - 24, animated: true });
+            }}
+            onInvitations={() => router.push("/invitations")}
+          />
+          </View>
         </View>
 
         <View
@@ -127,7 +140,6 @@ export default function TripsHome() {
             borderTopRightRadius: 32,
             borderCurve: "continuous",
             minHeight: 600,
-            marginTop: -12,
             padding: spacing.lg,
             paddingTop: spacing.xl,
             gap: spacing.lg,
@@ -301,26 +313,6 @@ export default function TripsHome() {
         </View>
       </ScrollView>
 
-      {/* Activity pill, floating over the sky */}
-      <View
-        style={{
-          position: "absolute",
-          top: insets.top + spacing.xs,
-          left: spacing.lg,
-        }}
-        pointerEvents="box-none"
-      >
-        <ActivityPill
-          activeTrips={activeCount}
-          invitations={invitations.length}
-          activeOnly={activeOnly}
-          onTrips={() => {
-            setActiveOnly((v) => !v);
-            scroller.current?.scrollTo({ y: HERO - 24, animated: true });
-          }}
-          onInvitations={() => router.push("/invitations")}
-        />
-      </View>
     </View>
   );
 }

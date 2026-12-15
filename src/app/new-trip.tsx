@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { DateField } from '@/components/date/DateField';
@@ -42,9 +42,11 @@ export default function NewTrip() {
   const dateErrors = validateDates(startDate, endDate);
   const valid = !titleError && !destError && !dateErrors.start && !dateErrors.end;
 
+  const sent = useRef(false);
   const create = () => {
     setSubmitted(true);
-    if (!valid) return;
+    if (!valid || sent.current) return; // a fast second tap must not save twice
+    sent.current = true;
     const details = { title: title.trim(), destination: destination.trim(), startDate, endDate, cover };
     if (editing) {
       dispatch({ type: 'updateTrip', tripId: editing.id, trip: details });
